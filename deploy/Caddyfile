@@ -1,6 +1,9 @@
 # TLS certificates are obtained and renewed automatically for DOMAIN.
 {$DOMAIN} {
 	encode zstd gzip
+	# HTTPS only, for a year (spec §12). Set here, where TLS is handled: the
+	# app's own headers are fixed when the image is built.
+	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
 	# Payment provider webhooks and CSV imports stay well under this.
 	request_body {
 		max_size 4MB
