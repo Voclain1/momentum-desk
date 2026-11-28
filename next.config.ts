@@ -3,9 +3,12 @@ import type { NextConfig } from "next";
 import { parseEnv } from "./lib/env";
 
 // Fail fast on a misconfigured environment when `next dev`/`next build` starts.
-const env = parseEnv(process.env);
+parseEnv(process.env);
 
-/** Sent with every response (spec §12). HSTS only when the app is served over HTTPS. */
+/**
+ * Sent with every response (spec §12). These are fixed at build time; HSTS
+ * is set by the TLS proxy instead (deploy/Caddyfile).
+ */
 const SECURITY_HEADERS = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -13,7 +16,6 @@ const SECURITY_HEADERS = [
   // No other site may frame MomentumDesk (clickjacking); no plugins; no <base> tricks.
   { key: "Content-Security-Policy", value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'" },
   { key: "X-Frame-Options", value: "DENY" },
-  ...(env.APP_URL?.startsWith("https://") ? [{ key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }] : []),
 ];
 
 const nextConfig: NextConfig = {

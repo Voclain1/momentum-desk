@@ -21,7 +21,7 @@ expansion and after any change to authentication, payments or tenant access.
 | Error monitoring and alerting | Done | Sentry (D8), health check for uptime monitoring | `e2e/health.spec.ts` |
 | Dependency and security updates | Done | `pnpm audit --prod` clean on 2026-11-20 (Next.js 16.4.6, zod 4.6.7, Prisma 7.10.1; `effect` and `fast-uri` overridden in `pnpm-workspace.yaml`). One moderate advisory remains in lint-only tooling (`minimatch` via eslint-config-next). Check monthly and on every advisory: `docs/runbooks.md` | CI |
 | Privacy disclosures for AI and integrations | Draft | `/privacy` and `/terms` (D40), awaiting legal review | `e2e/legal.spec.ts` |
-| Security headers | Done | `next.config.ts`: nosniff, frame-ancestors 'none' and X-Frame-Options DENY, Referrer-Policy, Permissions-Policy, HSTS over HTTPS; no X-Powered-By | `e2e/health.spec.ts` |
+| Security headers | Done | `next.config.ts`: nosniff, frame-ancestors 'none' and X-Frame-Options DENY, Referrer-Policy, Permissions-Policy, no X-Powered-By; HSTS from Caddy (`deploy/Caddyfile`), where TLS ends | `e2e/health.spec.ts` |
 | No sequential ids exposed | Done | UUIDv7 and Better Auth ids; document numbers are per workspace and only shown to that workspace and its customers | — |
 
 ## Accessibility
