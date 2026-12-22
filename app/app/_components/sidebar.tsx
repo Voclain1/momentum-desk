@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { ChevronDown, Settings, Users } from "lucide-react";
 import type { Workspace } from "@/lib/auth/session";
 import { NavLinks } from "./nav-links";
 import { SignOutButton } from "./sign-out-button";
+import { Logo } from "../../_components/logo";
 
 function initials(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
@@ -15,9 +17,8 @@ export function Sidebar({ workspace }: { workspace: Workspace }) {
   const { organization, user, role } = workspace;
   return (
     <aside className="sidebar">
-      <Link className="brand" href="/">
-        <span className="brand-mark">M</span>
-        <span>MomentumDesk</span>
+      <Link className="brand" href="/" aria-label="MomentumDesk home">
+        <Logo size={34} wordmark tone="dark" />
       </Link>
       <div className="workspace-switcher">
         <span className="workspace-avatar">{initials(organization.name)}</span>
@@ -27,15 +28,15 @@ export function Sidebar({ workspace }: { workspace: Workspace }) {
             {organization.baseCurrency} base · {roleLabel(role)}
           </small>
         </span>
-        <span aria-hidden>⌄</span>
+        <ChevronDown aria-hidden size={16} strokeWidth={1.8} />
       </div>
       <NavLinks />
       <div className="sidebar-spacer" />
       <Link className="settings" href="/app/team">
-        <span aria-hidden>☷</span> <span>Team</span>
+        <Users aria-hidden size={18} strokeWidth={1.8} /> <span>Team</span>
       </Link>
       <Link className="settings settings-secondary" href="/app/settings">
-        <span aria-hidden>⚙</span> <span>Settings</span>
+        <Settings aria-hidden size={18} strokeWidth={1.8} /> <span>Settings</span>
       </Link>
       <div className="profile">
         <span className="profile-avatar">{initials(user.name)}</span>

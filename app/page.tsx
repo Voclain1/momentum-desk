@@ -1,17 +1,13 @@
 import Link from "next/link";
+import { Logo } from "./_components/logo";
 
 const journey = ["Leads", "Quotes", "Invoices", "Payments", "Collections"];
 
 export default function MarketingHome() {
   return (
-    <main className="flex min-h-screen flex-col bg-[#102c27] text-[#d9e7e1]">
+    <main className="flex min-h-screen flex-col bg-[#0b1f4b] text-[#dce6ff]">
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-6 sm:px-6">
-        <span className="flex items-center gap-2.5 text-xl font-bold tracking-tight text-white">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#2bb48c] font-serif italic">
-            M
-          </span>
-          MomentumDesk
-        </span>
+        <Logo size={36} wordmark tone="dark" />
         <Link
           href="/sign-in"
           className="rounded-lg border border-white/15 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10"
@@ -21,13 +17,13 @@ export default function MarketingHome() {
       </header>
 
       <section className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-4 py-16 sm:px-6">
-        <p className="mb-4 text-xs font-bold tracking-[0.2em] text-[#efc053]">
+        <p className="mb-4 text-xs font-bold tracking-[0.2em] text-[#9db9ff]">
           AI REVENUE OPERATIONS FOR GROWING BUSINESSES
         </p>
         <h1 className="max-w-3xl text-4xl font-bold tracking-tight text-white sm:text-6xl">
           Turn enquiries into revenue.
         </h1>
-        <p className="mt-6 max-w-2xl text-base leading-relaxed text-[#a9bdb6] sm:text-lg">
+        <p className="mt-6 max-w-2xl text-base leading-relaxed text-[#a9bce0] sm:text-lg">
           MomentumDesk brings your leads, quotations, invoices, payments, and follow-ups
           together—with AI helping your team move every opportunity from first conversation to
           final payment.
@@ -36,7 +32,7 @@ export default function MarketingHome() {
           {journey.map((step) => (
             <li
               key={step}
-              className="rounded-full border border-[#2b574c] bg-[#183d35] px-3 py-1 text-sm text-[#d9e7e1]"
+              className="rounded-full border border-[#1d47c4] bg-[#173a9e] px-3 py-1 text-sm text-[#dce6ff]"
             >
               {step}
             </li>
@@ -45,16 +41,17 @@ export default function MarketingHome() {
         <div className="mt-10">
           <Link
             href="/sign-up"
-            className="inline-block rounded-lg bg-[#2b836a] px-5 py-3 text-sm font-bold text-white hover:bg-[#23705b]"
+            className="inline-block rounded-lg bg-[#2456e6] px-5 py-3 text-sm font-bold text-white hover:bg-[#173a9e]"
           >
             Create your workspace →
           </Link>
         </div>
       </section>
 
-      <footer className="mx-auto w-full max-w-5xl px-4 py-6 text-xs text-[#a9bdb6] sm:px-6">
-        Early access · Pilot in progress · <Link href="/terms" className="underline">Terms</Link> ·{" "}
-        <Link href="/privacy" className="underline">Privacy</Link>
+      <footer className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-6 text-xs text-[#a9bce0] sm:px-6">
+        <Logo size={22} wordmark tone="dark" />
+        <span>Early access · Pilot in progress · <Link href="/terms" className="underline">Terms</Link> ·{" "}
+        <Link href="/privacy" className="underline">Privacy</Link></span>
       </footer>
     </main>
   );

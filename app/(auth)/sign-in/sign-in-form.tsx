@@ -79,7 +79,7 @@ export function SignInForm({ next }: { next: string }) {
             required
           />
           <p className="-mt-2 text-right text-xs">
-            <Link href="/forgot-password" className="font-semibold text-[#167a62]">
+            <Link href="/forgot-password" className="font-semibold text-[#2456e6]">
               Forgot password?
             </Link>
           </p>

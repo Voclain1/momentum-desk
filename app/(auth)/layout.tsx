@@ -1,18 +1,13 @@
 import Link from "next/link";
+import { Logo } from "../_components/logo";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <main className="flex min-h-screen flex-col bg-[#102c27] px-4 py-8 text-[#d9e7e1]">
-      <Link
-        href="/"
-        className="mx-auto flex items-center gap-2.5 text-xl font-bold tracking-tight text-white"
-      >
-        <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#2bb48c] font-serif italic">
-          M
-        </span>
-        MomentumDesk
+    <main className="flex min-h-screen flex-col bg-[#0b1f4b] px-4 py-8 text-[#dce6ff]">
+      <Link href="/" aria-label="MomentumDesk home" className="mx-auto">
+        <Logo size={38} wordmark tone="dark" />
       </Link>
-      <div className="mx-auto mt-10 w-full max-w-md rounded-xl bg-white p-6 text-[#172126] shadow-xl sm:p-8">
+      <div className="mx-auto mt-10 w-full max-w-md rounded-xl bg-white p-6 text-[#16213d] shadow-xl sm:p-8">
         {children}
       </div>
     </main>

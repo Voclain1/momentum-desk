@@ -62,7 +62,7 @@ export default async function InvitationPage({ params }: PageProps<"/invite/[id]
           It may have expired, been cancelled or already been used. Ask whoever invited you to send a new one.
         </FormMessage>
         <p className="mt-6 text-center text-sm">
-          <Link href="/app" className="font-semibold text-[#167a62]">
+          <Link href="/app" className="font-semibold text-[#2456e6]">
             Go to MomentumDesk
           </Link>
         </p>
