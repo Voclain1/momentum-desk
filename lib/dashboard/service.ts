@@ -31,7 +31,7 @@ export async function dashboardFigures(data: TenantData, organizationId: string,
   const monthStart = dateValue(`${today.slice(0, 8)}01`);
   const [pipeline, quotes, invoices, collected] = await Promise.all([
     can.sales
-      ? tenant.lead.findMany({ where: { archivedAt: null, closedAt: null }, select: { currency: true, estimatedValueMinor: true } })
+      ? tenant.lead.findMany({ where: { archivedAt: null, closedAt: null }, select: { currency: true, estimatedValueMinor: true, nextFollowUpOn: true } })
       : null,
     can.quotes
       ? tenant.quote.findMany({ where: { status: "sent", expiresOn: { gte: dateValue(today) } }, select: { currency: true, totalMinor: true } })
@@ -43,15 +43,62 @@ export async function dashboardFigures(data: TenantData, organizationId: string,
       ? tenant.payment.findMany({ where: { voidedAt: null, receivedOn: { gte: monthStart, lte: dateValue(today) } }, select: { currency: true, amountMinor: true } })
       : null,
   ]);
+  const overdueInvoices = invoices?.filter((i) => i.dueOn < dateValue(today)) ?? [];
   return {
-    pipeline: pipeline && { leads: pipeline.length, totals: sum(pipeline.map((l) => ({ currency: l.currency, amountMinor: l.estimatedValueMinor }))) },
+    pipeline: pipeline && {
+      leads: pipeline.length,
+      followUpsDue: pipeline.filter((l) => l.nextFollowUpOn !== null && l.nextFollowUpOn <= dateValue(today)).length,
+      totals: sum(pipeline.map((l) => ({ currency: l.currency, amountMinor: l.estimatedValueMinor }))),
+    },
     quotes: quotes && { count: quotes.length, totals: sum(quotes.map((q) => ({ currency: q.currency, amountMinor: q.totalMinor }))) },
     invoices: invoices && {
       count: invoices.length,
-      overdue: invoices.filter((i) => i.dueOn < dateValue(today)).length,
+      overdue: overdueInvoices.length,
       totals: sum(invoices.map((i) => ({ currency: i.currency, amountMinor: i.outstandingMinor }))),
+      overdueTotals: sum(overdueInvoices.map((i) => ({ currency: i.currency, amountMinor: i.outstandingMinor }))),
     },
     collected: collected && { payments: collected.length, totals: sum(collected) },
+  };
+}
+
+/**
+ * The rest of the Phase 3 home: how many customers there are (for the
+ * tool tile and the new-workspace state) and the most recent payment
+ * received, for the celebration card. Each part is asked for only when
+ * the person's role may see it, like the figures above.
+ */
+export async function dashboardHomeExtras(
+  data: TenantData,
+  organizationId: string,
+  today: string,
+  can: { customers: boolean; payments: boolean },
+) {
+  const tenant = data.scoped(organizationId);
+  const [customers, latestPayment] = await Promise.all([
+    can.customers ? tenant.customer.count({ where: { archivedAt: null } }) : null,
+    can.payments
+      ? tenant.payment.findFirst({
+          where: { voidedAt: null, receivedOn: { lte: dateValue(today) } },
+          orderBy: [{ receivedOn: "desc" }, { createdAt: "desc" }],
+          select: {
+            amountMinor: true,
+            currency: true,
+            method: true,
+            receivedOn: true,
+            customer: { select: { displayName: true } },
+          },
+        })
+      : null,
+  ]);
+  return {
+    customers,
+    latestPayment: latestPayment && {
+      customerName: latestPayment.customer.displayName,
+      amountMinor: latestPayment.amountMinor,
+      currency: latestPayment.currency,
+      method: latestPayment.method,
+      receivedOn: latestPayment.receivedOn.toISOString().slice(0, 10),
+    },
   };
 }
 

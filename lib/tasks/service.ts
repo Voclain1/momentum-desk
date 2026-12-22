@@ -118,6 +118,26 @@ export async function myTaskCounts(data: TenantData, actor: Actor, today: string
   return { overdue, dueToday };
 }
 
+/**
+ * The viewer's most urgent open task due today or earlier, for the
+ * dashboard's "Your next move" card. Same visibility rules as the counts.
+ */
+export async function myNextTask(data: TenantData, actor: Actor, today: string, visibility: TaskVisibility) {
+  const task = await data.scoped(actor.organizationId).task.findFirst({
+    where: {
+      AND: [
+        visibleWhere(visibility),
+        { assigneeUserId: actor.userId, completedAt: null, dueOn: { lte: dateValue(today) } },
+      ],
+    },
+    orderBy: [{ dueOn: "asc" }, { createdAt: "asc" }],
+    select: { title: true, dueOn: true },
+  });
+  if (!task?.dueOn) return null;
+  const overdue = task.dueOn < dateValue(today);
+  return { title: task.title, overdue, dueLabel: overdue ? "Overdue" : "Due today", href: "/app/tasks" as const };
+}
+
 /** Tasks about one record, open first. */
 export async function tasksFor(data: TenantData, organizationId: string, parent: Parent) {
   return data.scoped(organizationId).task.findMany({
