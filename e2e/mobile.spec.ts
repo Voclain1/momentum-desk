@@ -20,11 +20,14 @@ test("on a phone, every main page fits the screen and the navigation is reachabl
   await page.getByRole("button", { name: "Create workspace" }).click();
   await expect(page).toHaveURL(/\/app$/);
 
-  // The navigation is a scrolling row on phones.
-  const nav = page.getByRole("navigation", { name: "Primary navigation" });
-  await nav.getByRole("link", { name: "Customers" }).click();
+  // Phones get a bottom navigation; every module lives under "More".
+  const nav = page.getByRole("navigation", { name: "Mobile navigation" });
+  await expect(nav.getByRole("link", { name: "Overview" })).toBeVisible();
+  await nav.getByRole("button", { name: "More" }).click();
+  const sheet = page.getByRole("dialog", { name: "More" });
+  await expect(sheet.getByRole("link", { name: "Settings" })).toBeVisible();
+  await sheet.getByRole("link", { name: "Customers" }).click();
   await expect(page).toHaveURL(/\/app\/customers$/);
-  await expect(page.getByRole("link", { name: "Settings" })).toBeVisible();
 
   await page.goto("/app/customers/new");
   await page.getByLabel("Name", { exact: true }).fill("Ade Stores");
