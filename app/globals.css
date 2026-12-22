@@ -100,7 +100,13 @@ h1, h2, h3, .brand, .metric-card > strong { letter-spacing: -0.02em; }
 }
 /* Scoped: a bare `a` rule here is unlayered and would beat Tailwind's
    layered text-white utilities on CTA links. */
-.content a:not([class]), .panel a:not([class]) { color: var(--blue); }
+/* Underlined: inline links must be distinguishable from surrounding text
+   by more than colour alone (axe link-in-text-block). */
+.content a:not([class]), .panel a:not([class]) {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 :focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
