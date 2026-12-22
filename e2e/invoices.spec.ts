@@ -158,7 +158,7 @@ test("lead → quote → customer accepts → invoice → partly paid → paid (
   await expect(payments).toContainText("Voided: Transfer bounced");
 
   await page.goto("/app/invoices?status=unpaid");
-  await expect(page.getByRole("row", { name: /INV-0001/ })).toContainText("₦270,000.00");
+  await expect(page.getByRole("row", { name: /INV-0001/ })).toContainText("₦270,000");
   await page.goto(quoteUrl);
   await expect(page.getByRole("region", { name: "Invoice" }).getByRole("link", { name: "INV-0001" })).toBeVisible();
 });

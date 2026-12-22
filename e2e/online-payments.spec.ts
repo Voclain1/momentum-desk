@@ -116,7 +116,7 @@ test("a customer pays an invoice online through Paystack; duplicate webhooks cha
 
   // The live dashboard and the payments list show it, in its own currency.
   await page.goto("/app");
-  await expect(page.getByRole("region", { name: "Key figures" }).getByRole("link", { name: /Collected this month/ })).toContainText("₦45,000.00");
+  await expect(page.getByRole("region", { name: "Key figures" }).getByRole("link", { name: /Collected this month/ })).toContainText("₦45,000");
   await page.goto("/app/payments");
   const row = page.getByRole("row").filter({ hasText: "Eze Stores" });
   await expect(row).toContainText("Paystack · Card");

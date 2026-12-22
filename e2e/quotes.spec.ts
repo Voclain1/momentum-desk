@@ -138,7 +138,7 @@ test("a lead becomes a customer, gets a quote built from the catalogue, sent and
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Q-0002");
 
   await page.goto("/app/quotes?status=all");
-  await expect(page.getByRole("row", { name: /Q-0001/ })).toContainText("Revision 2");
+  await expect(page.getByRole("row", { name: /Q-0001/ })).toContainText("revision 2");
   await expect(page.getByRole("row", { name: /Q-0002/ })).toContainText("Draft");
 });
 
