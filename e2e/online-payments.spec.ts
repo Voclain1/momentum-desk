@@ -120,5 +120,5 @@ test("a customer pays an invoice online through Paystack; duplicate webhooks cha
   await page.goto("/app/payments");
   const row = page.getByRole("row").filter({ hasText: "Eze Stores" });
   await expect(row).toContainText("Paystack · Card");
-  await expect(row).toContainText("₦45,000.00 · ₦15,000.00 refunded");
+  await expect(row).toContainText("₦45,000 · ₦15,000 refunded");
 });
