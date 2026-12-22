@@ -13,12 +13,12 @@ function initials(name: string): string {
 
 const roleLabel = (role: string) => role.charAt(0).toUpperCase() + role.slice(1);
 
-export function Sidebar({ workspace }: { workspace: Workspace }) {
+export function Sidebar({ workspace, badges = {} }: { workspace: Workspace; badges?: Record<string, number> }) {
   const { organization, user, role } = workspace;
   return (
     <aside className="sidebar">
       <Link className="brand" href="/" aria-label="MomentumDesk home">
-        <Logo size={34} wordmark tone="dark" />
+        <Logo size={30} wordmark tone="dark" />
       </Link>
       <div className="workspace-switcher">
         <span className="workspace-avatar">{initials(organization.name)}</span>
@@ -30,7 +30,7 @@ export function Sidebar({ workspace }: { workspace: Workspace }) {
         </span>
         <ChevronDown aria-hidden size={16} strokeWidth={1.8} />
       </div>
-      <NavLinks />
+      <NavLinks badges={badges} />
       <div className="sidebar-spacer" />
       <Link className="settings" href="/app/team">
         <Users aria-hidden size={18} strokeWidth={1.8} /> <span>Team</span>

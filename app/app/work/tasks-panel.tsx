@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useActionState, useOptimistic, useState, useTransition } from "react";
+import { ClipboardCheck } from "lucide-react";
 import type { Parent } from "@/lib/records/parent";
+import { EmptyState } from "../_components/list-ui";
 import { createTaskAction, type FormState, removeTaskAction, setTaskCompletedAction } from "./actions";
 
 export interface TaskItem {
@@ -66,7 +68,7 @@ export function TaskList({ tasks, empty }: { tasks: TaskItem[]; empty: string })
   return (
     <>
       {error ? <p role="alert" className="settings-message error">{error}</p> : null}
-      {shown.length === 0 ? <p className="team-empty">{empty}</p> : null}
+      {shown.length === 0 ? <EmptyState compact icon={ClipboardCheck} title={empty} /> : null}
       <ul className="task-list">
         {shown.map((task) => (
           <li key={task.id} className={task.completed ? "done" : undefined}>

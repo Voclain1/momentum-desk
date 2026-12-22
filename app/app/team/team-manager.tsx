@@ -2,7 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Mail } from "lucide-react";
 import { authClient, authErrorMessage } from "@/lib/auth/client";
+import { EmptyState, RowAvatar } from "../_components/list-ui";
 
 const ROLE_LABELS: Record<string, string> = {
   owner: "Owner",
@@ -171,13 +173,13 @@ export function TeamManager({
               return (
                 <tr key={member.id}>
                   <td>
-                    <strong>
+                    <RowAvatar name={member.name} /><strong>
                       {member.name}
                       {isSelf ? " (you)" : ""}
                     </strong>
                     <small>{member.email}</small>
                   </td>
-                  <td>
+                  <td data-label="Role">
                     {editable ? (
                       <select
                         aria-label={`Role for ${member.name}`}
@@ -205,7 +207,7 @@ export function TeamManager({
                       roleLabel(member.role)
                     )}
                   </td>
-                  <td>{member.joinedAt}</td>
+                  <td data-label="Joined">{member.joinedAt}</td>
                   {canManage ? (
                     <td>
                       {editable ? (
@@ -246,7 +248,7 @@ export function TeamManager({
             </div>
           </div>
           {invitations.length === 0 ? (
-            <p className="team-empty">No pending invitations.</p>
+            <EmptyState compact icon={Mail} title="No pending invitations." hint="Invite a teammate above and their link will wait here." />
           ) : (
             <table className="team-table">
               <thead>
@@ -264,8 +266,8 @@ export function TeamManager({
                       <strong>{invitation.email}</strong>
                       <small>Invited by {invitation.invitedBy}</small>
                     </td>
-                    <td>{roleLabel(invitation.role)}</td>
-                    <td>{invitation.expiresAt ?? "—"}</td>
+                    <td data-label="Role">{roleLabel(invitation.role)}</td>
+                    <td data-label="Expires">{invitation.expiresAt ?? "—"}</td>
                     <td className="team-actions">
                       <button type="button" className="link-button" onClick={() => copyLink(invitation)}>
                         Copy link

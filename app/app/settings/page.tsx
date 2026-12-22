@@ -75,8 +75,8 @@ export default async function SettingsPage() {
     <>
       <header className="topbar">
         <div>
-          <p>WORKSPACE</p>
           <h1>Settings</h1>
+          <p className="page-sub">Workspace, documents, collections and data</p>
         </div>
       </header>
       <section className="settings-page">

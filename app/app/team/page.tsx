@@ -22,8 +22,8 @@ export default async function TeamPage() {
     <>
       <header className="topbar">
         <div>
-          <p>WORKSPACE</p>
           <h1>Team</h1>
+          <p className="page-sub">Members, roles and invitations</p>
         </div>
       </header>
       <TeamManager

@@ -3,10 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProduct } from "@/lib/catalogue/service";
 import { RecordNotFoundError } from "@/lib/errors";
-import { money, toDecimalString } from "@/lib/money";
+import { formatMoney, money, toDecimalString } from "@/lib/money";
 import { tenantData } from "@/lib/tenant";
 import { requireTenant } from "@/lib/tenant/server";
 import { ArchiveButton } from "../../customers/[id]/customer-panels";
+import { HeroFacts } from "../../_components/list-ui";
 import { NoAccess } from "../../_components/no-access";
 import { setProductActiveAction, updateProductAction } from "../actions";
 import { productFormData } from "../page-data";
@@ -31,13 +32,21 @@ export default async function ProductPage({ params }: PageProps<"/app/catalogue/
 
   return (
     <>
-      <header className="topbar">
+      <header className="topbar detail-hero">
         <div>
           <p>
             <Link href="/app/catalogue" className="crumb">CATALOGUE</Link>
             {product.active ? "" : " · INACTIVE"}
           </p>
           <h1>{product.name}</h1>
+          <HeroFacts facts={[
+            ...product.prices.map((price) => ({
+              label: `Price (${price.currency})`,
+              value: formatMoney(money(price.unitPriceMinor, price.currency), tenant.organization.locale),
+            })),
+            ...(product.unit ? [{ label: "Unit", value: product.unit }] : []),
+            ...(product.category ? [{ label: "Category", value: product.category }] : []),
+          ]} />
         </div>
         {canEdit ? (
           <div className="header-actions">

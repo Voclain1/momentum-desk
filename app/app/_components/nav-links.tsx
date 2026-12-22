@@ -45,7 +45,7 @@ export function isCurrent(pathname: string, href: string) {
   return href === "/app" ? pathname === "/app" : pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function NavLinks() {
+export function NavLinks({ badges = {} }: { badges?: Record<string, number> }) {
   const pathname = usePathname();
   return (
     <nav className="nav-list" aria-label="Primary navigation">
@@ -69,7 +69,12 @@ export function NavLinks() {
             key={item.label}
           >
             <Icon aria-hidden size={18} strokeWidth={1.8} />
-            {item.label}
+            <span className="nav-label">{item.label}</span>
+            {badges[item.href] ? (
+              <span className="nav-badge" aria-label={`${badges[item.href]} needing attention`}>
+                {badges[item.href] > 99 ? "99+" : badges[item.href]}
+              </span>
+            ) : null}
           </Link>
         );
       })}

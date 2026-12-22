@@ -39,7 +39,7 @@ export default async function MetricsPage({ searchParams }: PageProps<"/app/metr
   return (
     <>
       <header className="topbar">
-        <div><p>WORKSPACE</p><h1>Metrics</h1></div>
+        <div><h1>Metrics</h1><p className="page-sub">Conversion and activity in this workspace</p></div>
         <nav className="row-buttons" aria-label="Period">
           {Object.entries(PERIODS).map(([value, label]) => (
             <Link key={value} href={`/app/metrics?days=${value}`} className={value === period ? "new-button link-as-button" : "link-button"} aria-current={value === period ? "page" : undefined}>
@@ -81,7 +81,7 @@ export default async function MetricsPage({ searchParams }: PageProps<"/app/metr
         <table className="aging">
           <thead><tr><th>Event</th><th className="num">Count</th></tr></thead>
           <tbody>
-            {visible.map(([name, count]) => <tr key={name}><td>{LABELS[name] ?? name}</td><td className="num">{count}</td></tr>)}
+            {visible.map(([name, count]) => <tr key={name}><td><strong>{LABELS[name] ?? name}</strong></td><td className="num" data-label="Count">{count}</td></tr>)}
           </tbody>
         </table>
       </section>

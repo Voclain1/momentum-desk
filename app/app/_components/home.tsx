@@ -2,7 +2,8 @@ import Link from "next/link";
 import { ArrowRight, Check, Sparkles, TrendingUp, type LucideIcon } from "lucide-react";
 import type { Insight, Momentum, NextMove } from "@/lib/dashboard/home";
 import type { Totals } from "@/lib/dashboard/service";
-import { formatMoney, money } from "@/lib/money";
+import { formatMoneyHero, formatMoneyWhole, money } from "@/lib/money";
+import { Avatar } from "./list-ui";
 import { Amounts } from "./dashboard";
 import { METHOD_LABELS } from "../invoices/labels";
 
@@ -22,25 +23,34 @@ export function HeroStats({
   collected,
   waiting,
   locale,
+  lead,
 }: {
   collected: HeroFigure | null;
   waiting: HeroFigure | null;
   locale: string;
+  /** Desktop hero lead copy; hidden on phones where the shell greets. */
+  lead?: { heading: string; body: string };
 }) {
   if (!collected && !waiting) return null;
   return (
     <section className="hero-stats" aria-label="Key figures">
+      {lead ? (
+        <div className="hero-lead">
+          <h2>{lead.heading}</h2>
+          <p>{lead.body}</p>
+        </div>
+      ) : null}
       {collected ? (
         <Link href="/app/payments" className="hero-stat" aria-label={`Collected this month: ${collected.note}. Open payments`}>
-          <small>Collected this month</small>
-          <strong><Amounts totals={collected.totals} locale={locale} empty="Nothing yet" /></strong>
+          <small>Collected</small>
+          <strong><Amounts totals={collected.totals} locale={locale} empty="Nothing yet" hero /></strong>
           <span>{collected.note}</span>
         </Link>
       ) : null}
       {waiting ? (
         <Link href="/app/receivables" className="hero-stat" aria-label={`Waiting on: ${waiting.note}. Open collections`}>
           <small>Waiting on</small>
-          <strong><Amounts totals={waiting.totals} locale={locale} empty="Nothing outstanding" /></strong>
+          <strong><Amounts totals={waiting.totals} locale={locale} empty="Nothing outstanding" hero /></strong>
           <span>{waiting.note}</span>
         </Link>
       ) : null}
@@ -56,6 +66,8 @@ export interface ToolTile {
   badge?: number;
   /** What the badge counts, for the link's accessible name. */
   badgeLabel?: string;
+  /** The one deep-blue tile per grid (Momentum AI, §11.2). */
+  deep?: boolean;
 }
 
 export function ToolTiles({ tiles }: { tiles: ToolTile[] }) {
@@ -73,7 +85,7 @@ export function ToolTiles({ tiles }: { tiles: ToolTile[] }) {
             <li key={tile.label}>
               <Link
                 href={tile.href}
-                className="tool-tile"
+                className={tile.deep ? "tool-tile tool-tile-deep" : "tool-tile"}
                 aria-label={badge && tile.badgeLabel ? `${tile.label}, ${badge} ${tile.badgeLabel}` : tile.label}
               >
                 <span className="tool-tile-icon">
@@ -84,7 +96,7 @@ export function ToolTiles({ tiles }: { tiles: ToolTile[] }) {
                     </span>
                   ) : null}
                 </span>
-                <span className="tool-tile-label">{tile.label}</span>
+                <span className="tool-tile-label" title={tile.label}>{tile.label}</span>
               </Link>
             </li>
           );
@@ -163,14 +175,18 @@ export function NextMoveCard({ move, locale }: { move: NextMove; locale: string 
       </div>
       {move.kind === "attention" ? (
         <div className="next-move-body">
-          <span className="pill">{move.item.kind}</span>
-          <strong>{move.item.title}</strong>
-          <p>{move.item.reason}</p>
-          {move.item.amount ? (
-            <p className="next-move-amount num">
-              {formatMoney(money(move.item.amount.amountMinor, move.item.amount.currency), locale)}
-            </p>
-          ) : null}
+          <div className="next-move-row">
+            <Avatar name={move.item.title} />
+            <div className="next-move-copy">
+              <strong title={move.item.title}>{move.item.title}</strong>
+              <p>{move.item.kind} · {move.item.reason}</p>
+            </div>
+            {move.item.amount ? (
+              <p className="next-move-amount num">
+                {formatMoneyWhole(money(move.item.amount.amountMinor, move.item.amount.currency), locale)}
+              </p>
+            ) : null}
+          </div>
           <Link href={move.item.href} className="new-button link-as-button next-move-cta">
             Open <ArrowRight aria-hidden size={16} strokeWidth={2} />
           </Link>
@@ -222,8 +238,8 @@ export function MomentumMeter({
       {value ? (
         <div className="momentum-body">
           <div className="momentum-figures">
-            <strong className="num">{formatMoney(money(value.collectedMinor, value.currency), locale)}</strong>
-            <span className="pill">{value.percent}% collected</span>
+            <strong className="num">{formatMoneyWhole(money(value.collectedMinor, value.currency), locale)} collected</strong>
+            <span className="pill momentum-percent">{value.percent}%</span>
           </div>
           <div
             className="momentum-track"
@@ -238,7 +254,7 @@ export function MomentumMeter({
           <p className="momentum-caption">
             Of{" "}
             <span className="num">
-              {formatMoney(money(value.collectedMinor + value.waitingMinor, value.currency), locale)}
+              {formatMoneyHero(money(value.collectedMinor + value.waitingMinor, value.currency), locale)}
             </span>{" "}
             in motion — collected this month plus invoices still outstanding
             {otherCurrencies ? `, in ${value.currency} only; other currencies are never added in` : ""}.
@@ -282,7 +298,7 @@ export function CelebrationCard({
       <div className="celebration-copy">
         <strong>
           {payment.customerName} paid{" "}
-          <span className="num">{formatMoney(money(payment.amountMinor, payment.currency), locale)}</span>
+          <span className="num">{formatMoneyWhole(money(payment.amountMinor, payment.currency), locale)}</span>
         </strong>
         <p>
           {method} · received {receivedLabel}

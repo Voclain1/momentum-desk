@@ -7,6 +7,8 @@ import { LEAD_SOURCES, type LeadSource } from "@/lib/leads/schema";
 import { LEAD_SORTS, type LeadQuery, listLeads, listStages } from "@/lib/leads/service";
 import { tenantData } from "@/lib/tenant";
 import { requireTenant } from "@/lib/tenant/server";
+import { SearchX, UserPlus } from "lucide-react";
+import { ChipFilters, EmptyState, RowAvatar } from "../_components/list-ui";
 import { NoAccess } from "../_components/no-access";
 import { formatValue } from "./page-data";
 
@@ -59,8 +61,8 @@ export default async function LeadsPage({ searchParams }: PageProps<"/app/leads"
     <>
       <header className="topbar">
         <div>
-          <p>SALES</p>
           <h1>{query.archived ? "Archived leads" : "Leads"}</h1>
+          <p className="page-sub">{total} {total === 1 ? "lead" : "leads"}</p>
         </div>
         <div className="header-actions">
           <Link href="/app/pipeline" className="icon-button text-button link-as-button">Board</Link>
@@ -83,12 +85,17 @@ export default async function LeadsPage({ searchParams }: PageProps<"/app/leads"
 
       <form className="list-filters" role="search" action="/app/leads">
         <input type="search" name="q" defaultValue={query.q} placeholder="Search name, company, email, need or tag" aria-label="Search leads" />
-        <select name="status" defaultValue={query.status} aria-label="Status">
-          <option value="open">Open</option>
-          <option value="won">Won</option>
-          <option value="lost">Lost</option>
-          <option value="all">All</option>
-        </select>
+        <ChipFilters
+          name="status"
+          value={query.status ?? "open"}
+          label="Status"
+          options={[
+            { value: "open", label: "Open" },
+            { value: "won", label: "Won" },
+            { value: "lost", label: "Lost" },
+            { value: "all", label: "All" },
+          ]}
+        />
         <select name="stage" defaultValue={query.stageId ?? ""} aria-label="Stage">
           <option value="">Any stage</option>
           {stages.map((stage) => <option key={stage.id} value={stage.id}>{stage.name}</option>)}
@@ -129,14 +136,18 @@ export default async function LeadsPage({ searchParams }: PageProps<"/app/leads"
           </div>
         </div>
         {items.length === 0 ? (
-          <p className="team-empty">No leads match these filters.</p>
+          query.q || query.stageId || query.owner || query.source || query.followUp || query.status !== "open" ? (
+            <EmptyState icon={SearchX} title="No leads match these filters." hint="Try a different search, or clear the filters to see every lead." action={{ href: "/app/leads", label: "Clear filters" }} />
+          ) : (
+            <EmptyState icon={UserPlus} title="No leads match these filters." hint={query.archived ? "Archived leads will rest here, out of the way." : "Add your first lead and follow up before they go cold."} action={!query.archived && tenant.can("sales:write") ? { href: "/app/leads/new", label: "Add your first lead" } : undefined} />
+          )
         ) : (
-          <table className="team-table">
+          <table className="team-table card-table">
             <thead>
               <tr>
                 <th>Lead</th>
                 <th>Stage</th>
-                <th>Value</th>
+                <th className="num">Value</th>
                 <th>Owner</th>
                 <th>Follow-up</th>
               </tr>
@@ -147,14 +158,17 @@ export default async function LeadsPage({ searchParams }: PageProps<"/app/leads"
                 const overdue = Boolean(followUp && followUp < today && lead.stage.kind === "open");
                 return (
                   <tr key={lead.id}>
-                    <td>
-                      <Link href={`/app/leads/${lead.id}`} className="row-link"><strong>{leadName(lead)}</strong></Link>
-                      <small>{[lead.source ? SOURCE_LABELS[lead.source as LeadSource] : null, lead.email].filter(Boolean).join(" · ")}</small>
+                    <td className="cell-main">
+                      <RowAvatar name={leadName(lead)} />
+                      <span className="cell-copy">
+                        <Link href={`/app/leads/${lead.id}`} className="row-link"><strong title={leadName(lead)}>{leadName(lead)}</strong></Link>
+                        <small title={[lead.source ? SOURCE_LABELS[lead.source as LeadSource] : null, lead.email, lead.nextFollowUpOn ? `follow up ${date.format(lead.nextFollowUpOn)}` : null].filter(Boolean).join(" · ")}>{[lead.source ? SOURCE_LABELS[lead.source as LeadSource] : null, lead.email, lead.nextFollowUpOn ? `follow up ${date.format(lead.nextFollowUpOn)}` : null].filter(Boolean).join(" · ")}</small>
+                      </span>
                     </td>
-                    <td><span className={`pill stage-${lead.stage.kind}`}>{lead.stage.name}</span></td>
-                    <td>{formatValue(lead, organization.locale) ?? "—"}</td>
-                    <td>{lead.owner?.name ?? (lead.ownerUserId ? "Former member" : "Unassigned")}</td>
-                    <td className={overdue ? "overdue" : undefined}>
+                    <td className="cell-status" data-label="Stage"><span className={`pill stage-${lead.stage.kind}`}>{lead.stage.name}</span></td>
+                    <td className="num cell-amount" data-label="Value">{formatValue(lead, organization.locale) ?? "—"}</td>
+                    <td className="cell-extra" data-label="Owner">{lead.owner?.name ?? (lead.ownerUserId ? "Former member" : "Unassigned")}</td>
+                    <td data-label="Follow-up" className={overdue ? "cell-extra overdue" : "cell-extra"}>
                       {lead.nextFollowUpOn ? date.format(lead.nextFollowUpOn) : "—"}
                       {overdue ? <small>Overdue</small> : null}
                     </td>

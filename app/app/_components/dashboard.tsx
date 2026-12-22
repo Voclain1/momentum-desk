@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { FileText, Handshake, ReceiptText, UserPlus, type LucideIcon } from "lucide-react";
 import type { AttentionItem, Totals } from "@/lib/dashboard/service";
-import { formatMoney, money } from "@/lib/money";
+import { formatMoneyHero, formatMoneyWhole, money } from "@/lib/money";
 
 /** Amounts in their own currencies, side by side, never added together. */
-export function Amounts({ totals, locale, empty = "—" }: { totals: Totals; locale: string; empty?: string }) {
+export function Amounts({ totals, locale, empty = "—", hero = false }: { totals: Totals; locale: string; empty?: string; hero?: boolean }) {
   if (totals.length === 0) return <>{empty}</>;
-  return <>{totals.map((t) => formatMoney(money(t.amountMinor, t.currency), locale)).join(" · ")}</>;
+  const format = hero ? formatMoneyHero : formatMoneyWhole;
+  return <>{totals.map((t) => format(money(t.amountMinor, t.currency), locale)).join(" · ")}</>;
 }
 
 export interface Card {
@@ -54,9 +55,9 @@ export function AttentionPanel({ items, locale }: { items: AttentionItem[]; loca
               <span className="action-icon" aria-hidden>
                 {(() => { const Icon = kindIcons[item.kind]; return <Icon size={17} strokeWidth={1.8} />; })()}
               </span>
-              <div className="action-copy"><strong>{item.title}</strong><span>{item.reason}</span></div>
+              <div className="action-copy"><strong title={item.title}>{item.title}</strong><span>{item.reason}</span></div>
               <span className="pill">{item.kind}</span>
-              <b>{item.amount ? formatMoney(money(item.amount.amountMinor, item.amount.currency), locale) : ""}</b>
+              <b className="num">{item.amount ? formatMoneyWhole(money(item.amount.amountMinor, item.amount.currency), locale) : ""}</b>
               <Link href={item.href}>Open →</Link>
             </div>
           ))}

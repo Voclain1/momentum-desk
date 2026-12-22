@@ -9,12 +9,13 @@ import { todayIn } from "@/lib/dates";
 import { formatScaled } from "@/lib/documents/calc";
 import { RecordNotFoundError } from "@/lib/errors";
 import { leadName } from "@/lib/leads/labels";
-import { formatMoney, money, toDecimalString } from "@/lib/money";
+import { formatMoney, formatMoneyWhole, money, toDecimalString } from "@/lib/money";
 import { displayStatus, getQuote } from "@/lib/quotes/service";
 import { invoiceForQuote } from "@/lib/invoices/service";
 import { quoteActivity } from "@/lib/quotes/sharing";
 import { tenantData } from "@/lib/tenant";
 import { requireTenant } from "@/lib/tenant/server";
+import { HeroFacts, ItemRows, JourneyTimeline, type JourneyStep } from "../../_components/list-ui";
 import { NoAccess } from "../../_components/no-access";
 import {
   createLinkAction,
@@ -63,8 +64,33 @@ export default async function QuotePage({ params }: PageProps<"/app/quotes/[id]"
   const shareable = ["sent", "accepted", "rejected"].includes(quote.status);
   const invoice = quote.status === "accepted" ? await invoiceForQuote(tenantData, organization.id, quote.id) : null;
 
+  const shortDay = new Intl.DateTimeFormat(organization.locale, { day: "numeric", month: "short", timeZone: "UTC" });
+  const journey: JourneyStep[] = isDraft
+    ? [
+        { label: "Draft", date: shortDay.format(quote.createdAt), state: "current" },
+        { label: "Valid until", date: shortDay.format(quote.expiresOn), state: "todo" },
+      ]
+    : [
+        { label: "Sent", date: quote.sentAt ? shortDay.format(quote.sentAt) : null, state: quote.sentAt ? "done" : "todo" },
+        { label: "Viewed", date: quote.viewedAt ? shortDay.format(quote.viewedAt) : null, state: quote.viewedAt ? "done" : "todo" },
+        { label: "Valid until", date: shortDay.format(quote.expiresOn), state: shown === "expired" ? "alert" : quote.acceptedAt || quote.rejectedAt ? "done" : "current" },
+        quote.rejectedAt
+          ? { label: "Declined", date: shortDay.format(quote.rejectedAt), state: "alert" as const }
+          : { label: "Accepted", date: quote.acceptedAt ? shortDay.format(quote.acceptedAt) : null, state: quote.acceptedAt ? "done" as const : "todo" as const },
+      ];
+  const itemRows = (
+    <ItemRows
+      items={quote.items.map((item) => ({
+        id: item.id,
+        description: item.description,
+        meta: `${formatScaled(item.quantityMilli, 3)}${item.unit ? ` ${item.unit}` : ""} × ${formatMoneyWhole(money(item.unitPriceMinor, quote.currency), organization.locale)}`,
+        amount: formatMoneyWhole(money(item.grossMinor, quote.currency), organization.locale),
+      }))}
+    />
+  );
+
   const header = (
-    <header className="topbar">
+    <header className="topbar detail-hero">
       <div>
         <p>
           <Link href="/app/quotes" className="crumb">QUOTES</Link> · <span className={`status-pill ${shown}`}>{STATUS_LABELS[shown]}</span>
@@ -73,16 +99,23 @@ export default async function QuotePage({ params }: PageProps<"/app/quotes/[id]"
           {quote.number}
           {quote.revision > 1 ? ` · revision ${quote.revision}` : ""} — {quote.customer.displayName}
         </h1>
+        <p className="hero-owed">
+          <span>Total</span>
+          <strong className="num">{formatMoney(money(quote.totalMinor, quote.currency), organization.locale)}</strong>
+        </p>
+        <HeroFacts facts={[
+          { label: "Valid until", value: day.format(quote.expiresOn) },
+          ...(quote.sentAt ? [{ label: "Sent", value: day.format(quote.sentAt) }] : []),
+        ]} />
       </div>
     </header>
   );
 
   const side = (
     <aside className="record-side">
-      <section className="panel contacts-panel" aria-label="Status">
+      <section className="panel contacts-panel" aria-label="Quote actions">
         <div className="panel-heading">
           <div>
-            <h3>Status</h3>
             <p>
               {isDraft
                 ? "A draft: edit freely. Marking it sent fixes its content."
@@ -266,9 +299,12 @@ export default async function QuotePage({ params }: PageProps<"/app/quotes/[id]"
   return (
     <>
       {header}
-      <p className="record-meta">Valid until {day.format(quote.expiresOn)}</p>
+      <JourneyTimeline steps={journey} label="Quote journey" />
       <section className="quote-page">
-        <QuoteDocument quote={quote} seller={organization.name} locale={organization.locale} brand={await documentBrand(tenantData, organization.id)} />
+        <div className="record-main">
+          {itemRows}
+          <QuoteDocument quote={quote} seller={organization.name} locale={organization.locale} brand={await documentBrand(tenantData, organization.id)} />
+        </div>
         {side}
       </section>
     </>

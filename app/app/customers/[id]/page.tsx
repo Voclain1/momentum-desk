@@ -9,6 +9,7 @@ import { settingsOptions } from "@/lib/organizations/options";
 import { tenantData } from "@/lib/tenant";
 import { requireTenant } from "@/lib/tenant/server";
 import { PossibleDuplicates } from "../../_components/duplicates";
+import { HeroFacts } from "../../_components/list-ui";
 import { NoAccess } from "../../_components/no-access";
 import { RecordWork } from "../../work/record-work";
 import { setArchivedAction, updateCustomerAction } from "../actions";
@@ -47,13 +48,20 @@ export default async function CustomerPage({ params }: PageProps<"/app/customers
 
   return (
     <>
-      <header className="topbar">
+      <header className="topbar detail-hero">
         <div>
           <p>
             <Link href="/app/customers" className="crumb">CUSTOMERS</Link>
             {customer.archivedAt ? " · ARCHIVED" : ""}
           </p>
           <h1>{customer.displayName}</h1>
+          <HeroFacts facts={[
+            { label: "Type", value: customer.type === "person" ? "Person" : "Organization" },
+            ...(customer.email ? [{ label: "Email", value: customer.email }] : []),
+            ...(customer.city || customer.countryCode
+              ? [{ label: "Where", value: [customer.city, customer.countryCode].filter(Boolean).join(", ") }]
+              : []),
+          ]} />
         </div>
         {canEdit || tenant.can("quotes:write") ? (
           <div className="header-actions">

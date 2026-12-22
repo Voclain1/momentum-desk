@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { formatPercent } from "@/lib/catalogue/schema";
 import { listProducts } from "@/lib/catalogue/service";
-import { formatMoney, money } from "@/lib/money";
+import { formatMoneyWhole, money } from "@/lib/money";
 import { tenantData } from "@/lib/tenant";
 import { requireTenant } from "@/lib/tenant/server";
+import { Package, SearchX } from "lucide-react";
+import { EmptyState, RowAvatar } from "../_components/list-ui";
 import { NoAccess } from "../_components/no-access";
 
 export const metadata: Metadata = { title: "Catalogue — MomentumDesk" };
@@ -33,8 +35,9 @@ export default async function CataloguePage({ searchParams }: PageProps<"/app/ca
     <>
       <header className="topbar">
         <div>
-          <p>CATALOGUE</p>
+
           <h1>{query.inactive ? "Inactive products" : "Products and services"}</h1>
+          <p className="page-sub">{total} {total === 1 ? "product" : "products"}</p>
         </div>
         {tenant.can("catalogue:write") ? (
           <div className="header-actions">
@@ -62,9 +65,15 @@ export default async function CataloguePage({ searchParams }: PageProps<"/app/ca
           </div>
         </div>
         {items.length === 0 ? (
-          <p className="team-empty">{query.q ? "No products match this search." : query.inactive ? "No inactive products." : "No products yet."}</p>
+          query.q ? (
+            <EmptyState icon={SearchX} title="No products match this search." hint="Try a different search, or clear it to see the whole catalogue." action={{ href: "/app/catalogue", label: "Clear search" }} />
+          ) : query.inactive ? (
+            <EmptyState icon={Package} title="No inactive products." hint="Products you deactivate will rest here." />
+          ) : (
+            <EmptyState icon={Package} title="No products yet." hint="Save what you sell once, then drop it onto quotes and invoices." action={tenant.can("catalogue:write") ? { href: "/app/catalogue/new", label: "Add your first product" } : undefined} />
+          )
         ) : (
-          <table className="team-table">
+          <table className="team-table card-table">
             <thead>
               <tr>
                 <th>Name</th>
@@ -76,21 +85,24 @@ export default async function CataloguePage({ searchParams }: PageProps<"/app/ca
             <tbody>
               {items.map((product) => (
                 <tr key={product.id}>
-                  <td>
-                    <Link href={`/app/catalogue/${product.id}`} className="row-link">
-                      <strong>{product.name}</strong>
-                    </Link>
-                    <small>{[product.sku, product.category].filter(Boolean).join(" · ")}</small>
+                  <td className="cell-main">
+                    <RowAvatar name={product.name} />
+                    <span className="cell-copy">
+                      <Link href={`/app/catalogue/${product.id}`} className="row-link">
+                        <strong title={product.name}>{product.name}</strong>
+                      </Link>
+                      <small title={[product.sku, product.category].filter(Boolean).join(" · ")}>{[product.sku, product.category].filter(Boolean).join(" · ")}</small>
+                    </span>
                   </td>
-                  <td>{product.unit ?? "—"}</td>
-                  <td>
+                  <td className="cell-extra" data-label="Unit">{product.unit ?? "—"}</td>
+                  <td className="cell-amount" data-label="Prices">
                     {product.prices.length
-                      ? product.prices.map((price) => (
-                          <span key={price.currency} className="pill">{formatMoney(money(price.unitPriceMinor, price.currency), locale)}</span>
-                        ))
+                      ? <span>{product.prices.map((price) => (
+                          <span key={price.currency} className="pill tag">{formatMoneyWhole(money(price.unitPriceMinor, price.currency), locale)}</span>
+                        ))}</span>
                       : "Priced on each quote"}
                   </td>
-                  <td>{product.taxRate ? `${product.taxRate.name} (${formatPercent(product.taxRate.milliPercent)}%)` : "—"}</td>
+                  <td className="cell-extra" data-label="Default tax">{product.taxRate ? `${product.taxRate.name} (${formatPercent(product.taxRate.milliPercent)}%)` : "—"}</td>
                 </tr>
               ))}
             </tbody>
