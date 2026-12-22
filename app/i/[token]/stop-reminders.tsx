@@ -9,7 +9,7 @@ export function StopReminders({ action }: { action: () => Promise<StopState> }) 
   return (
     <form action={formAction} className="public-download">
       {state.status === "error" ? <p role="alert" className="settings-message error">This link no longer works.</p> : null}
-      <button type="submit" className="link-button" disabled={pending}>Stop payment reminders</button>
+      <button type="submit" className="public-ghost-button" disabled={pending}>Stop payment reminders</button>
     </form>
   );
 }

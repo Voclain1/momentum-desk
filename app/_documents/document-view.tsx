@@ -74,7 +74,7 @@ export function DocumentView({
         <div>
           {/* eslint-disable-next-line @next/next/no-img-element -- a small stored logo, served with its own long cache */}
           {brand?.logoUrl ? <img className="quote-logo" src={brand.logoUrl} alt={`${seller} logo`} /> : null}
-          <p className="quote-seller">{seller}</p>
+          <p className="quote-seller" title={seller}>{seller}</p>
           <h2>{title}</h2>
         </div>
         <dl>
@@ -87,15 +87,15 @@ export function DocumentView({
       <section className="quote-parties">
         <div>
           <h3>For</h3>
-          <p><strong>{customer.name}</strong></p>
+          <p className="doc-party-name"><strong title={customer.name}>{customer.name}</strong></p>
           {customer.address.map((line, index) => <p key={index}>{line}</p>)}
-          {customer.taxId ? <p>Tax ID: {customer.taxId}</p> : null}
+          {customer.taxId ? <p className="doc-contained" title={`Tax ID: ${customer.taxId}`}>Tax ID: {customer.taxId}</p> : null}
         </div>
         {document.recipientName && document.recipientName !== customer.displayName ? (
           <div>
             <h3>Attention</h3>
-            <p>{document.recipientName}</p>
-            {document.recipientEmail ? <p>{document.recipientEmail}</p> : null}
+            <p className="doc-contained" title={document.recipientName}>{document.recipientName}</p>
+            {document.recipientEmail ? <p className="doc-contained" title={document.recipientEmail}>{document.recipientEmail}</p> : null}
           </div>
         ) : null}
       </section>
@@ -114,11 +114,11 @@ export function DocumentView({
           {document.items.map((item) => (
             <tr key={item.id}>
               <td className="description">{item.description}</td>
-              <td className="num">{quantityText(item.quantityMilli, item.unit)}</td>
-              <td className="num">{show(item.unitPriceMinor)}</td>
-              <td className="num">{discountText(item, show)}</td>
-              <td>{taxText(item)}</td>
-              <td className="num">{show(item.netMinor)}</td>
+              <td className="num" data-label="Qty">{quantityText(item.quantityMilli, item.unit)}</td>
+              <td className="num" data-label="Unit price">{show(item.unitPriceMinor)}</td>
+              <td className="num" data-label="Discount">{discountText(item, show)}</td>
+              <td className="doc-tax" data-label="Tax">{taxText(item)}</td>
+              <td className="num doc-amount" data-label="Amount">{show(item.netMinor)}</td>
             </tr>
           ))}
         </tbody>

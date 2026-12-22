@@ -1548,3 +1548,265 @@ td.cell-main { text-align: left; }
   .team-table.card-table .status-pill { font-size: 11px; padding: 4px 9px; }
   .row-avatar { width: 44px; height: 44px; margin-right: 10px; }
 }
+
+/* ==========================================================================
+   Phase 5 — public quote/invoice pages + documents (DESIGN-SYSTEM §11)
+   Customer-facing trust surface: seller identity leads, MomentumDesk is a
+   subtle powered-by footer. Elevated hero (layered gradient/glow/ring,
+   glass pills), floating document card, containment everywhere: no
+   mid-word breaks, ellipsis for bounded strings, amounts nowrap tabular.
+   ========================================================================== */
+.public-page {
+  max-width: 880px; margin: 0 auto; padding: 28px 20px 44px;
+  display: grid; gap: 16px; min-width: 0;
+  word-break: normal; overflow-wrap: normal;
+}
+.public-page > * { min-width: 0; }
+
+/* Hero */
+.public-hero {
+  position: relative; overflow: hidden; color: #fff;
+  border-radius: var(--radius-banner); padding: 26px 28px 24px;
+  background:
+    radial-gradient(380px 240px at 95% -50px, rgba(120, 170, 255, 0.55), transparent 65%),
+    radial-gradient(300px 210px at -50px 118%, rgba(47, 107, 255, 0.5), transparent 65%),
+    linear-gradient(150deg, #2f6bff, #1d47c4 52%, var(--blue-deep));
+  box-shadow: 0 18px 38px rgba(23, 58, 158, 0.3);
+}
+/* Seller accent tints the hero base under a navy veil so white text keeps
+   contrast whatever colour the workspace chose. */
+.public-hero[style] {
+  background:
+    radial-gradient(380px 240px at 95% -50px, rgba(120, 170, 255, 0.45), transparent 65%),
+    linear-gradient(150deg, rgba(11, 31, 75, 0.42), rgba(11, 31, 75, 0.66)),
+    linear-gradient(150deg, var(--public-accent), var(--blue-deep));
+}
+.public-hero::after {
+  content: ""; position: absolute; width: 300px; height: 300px; right: -110px; top: -150px;
+  border: 1.5px solid rgba(255, 255, 255, 0.22); border-radius: 50%; pointer-events: none;
+  box-shadow: 0 0 0 42px rgba(255, 255, 255, 0.05);
+}
+.public-hero > * { position: relative; z-index: 1; }
+.public-hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+.public-seller { display: flex; align-items: center; gap: 13px; min-width: 0; }
+.public-seller-logo {
+  flex: none; max-height: 52px; max-width: 150px; object-fit: contain;
+  background: #fff; border-radius: 14px; padding: 6px 10px;
+  box-shadow: 0 8px 20px rgba(11, 31, 75, 0.28);
+}
+.public-seller-initial {
+  flex: none; width: 50px; height: 50px; border-radius: 16px; display: grid; place-items: center;
+  font-size: 21px; font-weight: 800; color: var(--blue-deep);
+  background: linear-gradient(150deg, #ffffff, #dbe7ff);
+  box-shadow: 0 8px 20px rgba(11, 31, 75, 0.28), inset 0 1px 0 #fff;
+}
+.public-seller-copy { min-width: 0; display: grid; gap: 1px; }
+.public-seller-copy strong {
+  font-size: 19px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25;
+  overflow-wrap: normal;
+}
+.public-seller-copy small {
+  font-size: 12.5px; color: #c9d8ff; font-weight: 600;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.public-status {
+  flex: none; display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: var(--radius-pill);
+  font-size: 12px; font-weight: 750; white-space: nowrap;
+  background: var(--glass-fill); border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35); backdrop-filter: blur(6px);
+}
+.public-status-paid { background: rgba(46, 125, 91, 0.85); border-color: rgba(255, 255, 255, 0.35); }
+.public-status-overdue { background: rgba(180, 83, 9, 0.9); border-color: rgba(255, 255, 255, 0.35); }
+.public-status-closed { background: rgba(11, 31, 75, 0.72); }
+.public-hero-amount { margin-top: 22px; display: grid; gap: 2px; min-width: 0; }
+.public-hero-amount small {
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; color: #c9d8ff;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.public-hero-amount strong {
+  font-size: clamp(30px, 6vw, 42px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.08;
+  font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.public-hero-foot {
+  margin-top: 20px; display: flex; justify-content: space-between; align-items: center;
+  gap: 14px; flex-wrap: wrap;
+}
+.public-hero-facts { display: flex; gap: 10px; margin: 0; flex-wrap: wrap; min-width: 0; }
+.public-glass-pill {
+  background: var(--glass-fill); border: 1px solid var(--glass-border); border-radius: 16px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35); backdrop-filter: blur(6px);
+  padding: 8px 13px; min-width: 0;
+}
+.public-glass-pill dt { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #c9d8ff; }
+.public-glass-pill dd {
+  margin: 1px 0 0; font-size: 12.5px; font-weight: 700; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums;
+}
+.public-pdf-button {
+  flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 46px;
+  padding: 0 20px; border-radius: var(--radius-pill); background: #fff; color: var(--blue-deep);
+  font-size: 13.5px; font-weight: 750; text-decoration: none;
+  box-shadow: 0 10px 22px rgba(11, 31, 75, 0.3);
+}
+.public-pdf-button:hover { background: #eef3ff; }
+
+/* State banners + cards */
+.public-banner-card {
+  margin: 0; display: flex; gap: 13px; align-items: flex-start;
+  padding: 16px 18px; border-radius: var(--radius-card); font-size: 14px; line-height: 1.55;
+  border: 1px solid var(--line); background: var(--surface);
+  box-shadow: 0 12px 32px rgba(23, 58, 158, 0.09), 0 2px 6px rgba(23, 58, 158, 0.05);
+}
+.public-banner-icon {
+  flex: none; width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center;
+  background: linear-gradient(150deg, var(--tile-from), var(--tile-to)); color: var(--blue-deep);
+}
+.public-banner-saved { background: linear-gradient(150deg, #f2fbf6, #e2f4ea); border-color: #cde9d8; color: #14532d; }
+.public-banner-saved .public-banner-icon { background: #cdeeda; color: #1d5c43; }
+.public-banner-error { background: linear-gradient(150deg, #fff7f8, #fdeef1); border-color: #f6d3da; color: #7f1230; }
+.public-banner-error .public-banner-icon { background: #fadbe2; color: #8f1230; }
+.public-banner-text { min-width: 0; padding-top: 8px; }
+.public-state-card { padding: 26px 28px; display: grid; gap: 6px; border-radius: var(--radius-card); }
+.public-state-card strong { font-size: 17px; letter-spacing: -0.02em; }
+.public-state-card p { margin: 0; color: var(--muted); font-size: 14px; }
+
+/* Document card */
+.public-page .quote-document {
+  border: 1px solid rgba(227, 233, 247, 0.9); border-radius: var(--radius-card);
+  padding: 28px; font-size: 13.5px; overflow: visible;
+  box-shadow: 0 12px 32px rgba(23, 58, 158, 0.09), 0 2px 6px rgba(23, 58, 158, 0.05);
+}
+.quote-document-head { border-bottom: 0; padding-bottom: 0; align-items: flex-start; }
+.quote-document-head > div { min-width: 0; }
+.quote-logo { max-height: 52px; max-width: 170px; object-fit: contain; margin-bottom: 10px; }
+.quote-seller {
+  color: var(--document-accent, var(--blue-deep)); font-size: 13px; font-weight: 800;
+  letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+}
+.quote-document-head h2 { font-size: 24px; font-weight: 800; letter-spacing: -0.025em; margin-top: 2px; overflow-wrap: normal; }
+.quote-document-head dl {
+  flex: none; background: linear-gradient(150deg, #f6f9ff, #eaf0fe);
+  border: 1px solid rgba(227, 233, 247, 0.9); border-radius: 18px; padding: 13px 16px; gap: 6px;
+}
+.quote-document-head dl div { gap: 18px; }
+.quote-document-head dt { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.quote-document-head dd { font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.quote-parties { gap: 14px; padding: 20px 0 4px; }
+.quote-parties > div {
+  flex: 1 1 220px; min-width: 0; background: #fbfcff; border: 1px solid var(--line);
+  border-radius: 18px; padding: 14px 16px;
+}
+.quote-parties h3, .quote-text h3 { color: var(--muted); font-size: 10.5px; letter-spacing: 0.13em; margin-bottom: 7px; }
+.quote-parties p { line-height: 1.55; overflow-wrap: normal; }
+.doc-party-name strong { font-size: 15px; }
+.doc-contained { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.quote-items { margin-top: 16px; font-size: 13.5px; }
+.quote-items th {
+  font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+  padding: 10px 8px; border-bottom: 1.5px solid var(--line); white-space: nowrap;
+}
+.quote-items td { padding: 13px 8px; border-bottom: 1px solid #eef2fb; line-height: 1.5; }
+.quote-items .description { white-space: pre-wrap; overflow-wrap: normal; font-weight: 600; min-width: 0; }
+.quote-items .doc-amount { font-weight: 750; }
+.quote-items .doc-tax { white-space: nowrap; }
+.quote-totals { max-width: 380px; gap: 8px; font-size: 13.5px; margin-top: 18px; }
+.quote-totals > div { gap: 20px; }
+.quote-totals dt { min-width: 0; overflow-wrap: normal; }
+.quote-totals dd { white-space: nowrap; font-weight: 650; }
+.quote-totals .grand-total {
+  border-top: 0; margin-top: 4px; padding: 13px 16px; border-radius: 16px; font-size: 16px;
+  background: linear-gradient(150deg, #eef3ff, #dfeaff); color: var(--navy);
+}
+.quote-text {
+  margin-top: 18px; background: #fbfcff; border: 1px solid var(--line);
+  border-radius: 18px; padding: 15px 17px;
+}
+.quote-text p { line-height: 1.6; overflow-wrap: normal; }
+
+/* Respond / pay panels */
+.public-respond {
+  padding: 24px 26px; display: grid; gap: 16px; border-radius: var(--radius-card);
+  border: 1px solid rgba(227, 233, 247, 0.9);
+  box-shadow: 0 12px 32px rgba(23, 58, 158, 0.09), 0 2px 6px rgba(23, 58, 158, 0.05);
+}
+.public-panel-head { display: grid; gap: 3px; min-width: 0; }
+.public-panel-head h3 { margin: 0; font-size: 17px; font-weight: 750; letter-spacing: -0.02em; }
+.public-panel-head p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+.public-tabs {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px;
+  background: #eef3ff; border: 1px solid var(--line); border-radius: var(--radius-pill);
+}
+.public-tab {
+  min-height: 44px; border: 0; border-radius: var(--radius-pill); background: transparent;
+  color: var(--blue-deep); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.public-tab.active {
+  background: linear-gradient(150deg, #2f6bff, var(--blue-deep)); color: #fff;
+  box-shadow: 0 8px 18px rgba(36, 86, 230, 0.35);
+}
+.public-respond form fieldset, .pay-form fieldset { max-width: none; gap: 13px; min-width: 0; }
+.public-respond .settings-field > span, .pay-form .settings-field > span { font-size: 12.5px; }
+.public-respond .settings-field input, .public-respond .settings-field textarea,
+.pay-form .settings-field input { min-height: 48px; font-size: 15px; border-radius: 14px; width: 100%; box-sizing: border-box; }
+.public-code-input {
+  font-size: 24px !important; font-weight: 800; letter-spacing: 0.42em; text-align: center;
+  font-variant-numeric: tabular-nums; min-height: 60px !important;
+}
+.public-respond .new-button, .pay-form .new-button {
+  min-height: 50px; padding: 0 26px; font-size: 14.5px; justify-self: stretch;
+  background: linear-gradient(150deg, #2f6bff, var(--blue-deep));
+  box-shadow: 0 10px 22px rgba(36, 86, 230, 0.35); white-space: normal; overflow-wrap: normal;
+}
+.public-respond .link-button {
+  min-height: 46px; padding: 0 22px; border-radius: var(--radius-pill);
+  background: #eef3ff; border: 1px solid var(--line); font-size: 13.5px; justify-self: stretch;
+}
+.public-secure-note { display: flex; gap: 7px; align-items: flex-start; line-height: 1.55; }
+.public-secure-note svg { flex: none; margin-top: 2px; color: var(--blue); }
+.public-ghost-button {
+  min-height: 44px; padding: 0 18px; border-radius: var(--radius-pill); cursor: pointer;
+  background: transparent; border: 1px solid var(--line); color: var(--muted);
+  font: inherit; font-size: 13px; font-weight: 650;
+}
+.public-download { text-align: center; }
+.public-footer {
+  display: flex; justify-content: space-between; align-items: center; gap: 14px;
+  padding: 4px 6px 0; color: var(--muted); font-size: 12.5px; min-width: 0;
+}
+.public-footer-brand { display: inline-flex; align-items: center; gap: 7px; min-width: 0; white-space: nowrap; }
+.public-footer-brand svg { flex: none; color: var(--blue); }
+.public-footer a { color: var(--blue); font-weight: 650; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Mobile: document items become contained card rows, edges stay shared. */
+@media (max-width: 720px) {
+  .public-page { padding: 16px 20px 36px; gap: 14px; }
+  .public-hero { padding: 22px 20px 20px; border-radius: 28px; }
+  .public-hero-top { flex-wrap: wrap; }
+  .public-hero-foot { align-items: stretch; }
+  .public-hero-facts { flex: 1 1 100%; }
+  .public-glass-pill { flex: 1 1 0; }
+  .public-pdf-button { flex: 1 1 100%; justify-content: center; }
+  .public-page .quote-document { padding: 20px 18px; }
+  .quote-document-head { display: grid; gap: 14px; }
+  .quote-document-head dl { width: 100%; box-sizing: border-box; }
+  .quote-items thead { display: none; }
+  .quote-items, .quote-items tbody, .quote-items tr, .quote-items td { display: block; width: 100%; box-sizing: border-box; }
+  .quote-items tr {
+    border: 1px solid var(--line); border-radius: 18px; padding: 13px 15px; margin-bottom: 10px;
+    background: #fbfcff;
+  }
+  .quote-items td { border-bottom: 0; padding: 3px 0; }
+  .quote-items td.description { font-size: 14.5px; padding-bottom: 8px; }
+  .quote-items td[data-label] {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 16px; text-align: right;
+  }
+  .quote-items td[data-label]::before {
+    content: attr(data-label); color: var(--muted); font-size: 11px; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase; text-align: left; flex: none;
+  }
+  .quote-items td.doc-amount { font-size: 15px; border-top: 1px solid #eef2fb; margin-top: 6px; padding-top: 9px; }
+  .quote-totals { max-width: none; }
+  .public-respond { padding: 20px; }
+  .public-footer { flex-wrap: wrap; }
+}
