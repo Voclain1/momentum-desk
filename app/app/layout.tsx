@@ -5,6 +5,7 @@ import { requireWorkspace } from "@/lib/auth/session";
 import Link from "next/link";
 import { MobileNav, type CreateLink } from "./_components/mobile-nav";
 import { Sidebar } from "./_components/sidebar";
+import { Logo } from "../_components/logo";
 
 export const metadata: Metadata = {
   title: "Workspace — MomentumDesk",
@@ -45,6 +46,9 @@ export default async function WorkspaceLayout({ children }: LayoutProps<"/app">)
         {/* Mobile greeting header (Phase 2). Desktop keeps the sidebar +
             per-page topbar; Phase 3 brings the full home hierarchy. */}
         <header className="shell-header">
+          <div className="shell-brand">
+            <Logo size={26} wordmark tone="dark" />
+          </div>
           <div className="shell-greeting">
             <strong>
               {greeting(organization.timezone)}, {firstName}

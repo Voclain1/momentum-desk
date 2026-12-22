@@ -15,6 +15,18 @@ export const metadata: Metadata = {
   title: "MomentumDesk — AI Revenue Operations",
   description:
     "Leads. Quotes. Invoices. Payments. Collections. One desk for turning enquiries into revenue.",
+  openGraph: {
+    title: "MomentumDesk — AI Revenue Operations",
+    description:
+      "AI Revenue Operations for growing businesses. Turn enquiries into revenue.",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "MomentumDesk — AI Revenue Operations",
+    description:
+      "AI Revenue Operations for growing businesses. Turn enquiries into revenue.",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

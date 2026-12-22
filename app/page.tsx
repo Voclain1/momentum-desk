@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "./_components/logo";
 
 const journey = ["Leads", "Quotes", "Invoices", "Payments", "Collections"];
 
@@ -6,12 +7,7 @@ export default function MarketingHome() {
   return (
     <main className="flex min-h-screen flex-col bg-[#0b1f4b] text-[#dce6ff]">
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-6 sm:px-6">
-        <span className="flex items-center gap-2.5 text-xl font-bold tracking-tight text-white">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#2456e6] font-extrabold">
-            M
-          </span>
-          MomentumDesk
-        </span>
+        <Logo size={36} wordmark tone="dark" />
         <Link
           href="/sign-in"
           className="rounded-lg border border-white/15 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10"
@@ -52,9 +48,10 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      <footer className="mx-auto w-full max-w-5xl px-4 py-6 text-xs text-[#a9bce0] sm:px-6">
-        Early access · Pilot in progress · <Link href="/terms" className="underline">Terms</Link> ·{" "}
-        <Link href="/privacy" className="underline">Privacy</Link>
+      <footer className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-6 text-xs text-[#a9bce0] sm:px-6">
+        <Logo size={22} wordmark tone="dark" />
+        <span>Early access · Pilot in progress · <Link href="/terms" className="underline">Terms</Link> ·{" "}
+        <Link href="/privacy" className="underline">Privacy</Link></span>
       </footer>
     </main>
   );

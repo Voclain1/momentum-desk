@@ -3,6 +3,7 @@ import { ChevronDown, Settings, Users } from "lucide-react";
 import type { Workspace } from "@/lib/auth/session";
 import { NavLinks } from "./nav-links";
 import { SignOutButton } from "./sign-out-button";
+import { Logo } from "../../_components/logo";
 
 function initials(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
@@ -16,9 +17,8 @@ export function Sidebar({ workspace }: { workspace: Workspace }) {
   const { organization, user, role } = workspace;
   return (
     <aside className="sidebar">
-      <Link className="brand" href="/">
-        <span className="brand-mark">M</span>
-        <span>MomentumDesk</span>
+      <Link className="brand" href="/" aria-label="MomentumDesk home">
+        <Logo size={34} wordmark tone="dark" />
       </Link>
       <div className="workspace-switcher">
         <span className="workspace-avatar">{initials(organization.name)}</span>
