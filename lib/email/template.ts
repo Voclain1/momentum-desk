@@ -46,7 +46,7 @@ export function renderEmailHtml(message: Pick<EmailMessage, "subject" | "text" |
     `<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escape(message.subject)}</title></head>`,
     `<body style="margin:0;padding:0;background:#eef1fb">`,
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef1fb"><tr><td align="center" style="padding:28px 14px">`,
-    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:24px;border-top:5px solid ${accent};box-shadow:0 14px 34px rgba(23,58,158,0.14)">`,
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:24px;border:1px solid #e3e9f7;box-shadow:0 14px 34px rgba(23,58,158,0.14)">`,
     `<tr><td style="padding:28px 30px 6px;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">${header}</td></tr>`,
     `<tr><td style="padding:10px 30px 12px;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#16213d">${body}</td></tr>`,
     `<tr><td style="padding:14px 30px 26px;border-top:1px solid #e3e9f7;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;font-size:12px;color:#68738f">${brand ? `Sent by ${escape(brand.name)} with MomentumDesk.` : "Sent with MomentumDesk."}</td></tr>`,
