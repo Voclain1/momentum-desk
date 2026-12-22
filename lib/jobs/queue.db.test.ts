@@ -93,8 +93,10 @@ describe("the job queue", () => {
     expect(await runDueJobs(deps(handlers))).toEqual({ ran: 2, succeeded: 0, retried: 1, dead: 1 });
     now = new Date(now.getTime() + 5 * 60_000);
     expect(await runDueJobs(deps(handlers))).toEqual({ ran: 1, succeeded: 1, retried: 0, dead: 0 });
-    expect((await jobs(b.organizationId)).map((j) => [j.key, j.status, j.attempts])).toEqual([
-      ["f", "succeeded", 3], ["x", "dead", 2], ["l", "queued", 0],
+    // Same-timestamp rows have no guaranteed order; compare by key.
+    const byKey = (await jobs(b.organizationId)).sort((a, b) => a.key.localeCompare(b.key));
+    expect(byKey.map((j) => [j.key, j.status, j.attempts])).toEqual([
+      ["f", "succeeded", 3], ["l", "queued", 0], ["x", "dead", 2],
     ]);
 
     // A person can send a dead job round again.
