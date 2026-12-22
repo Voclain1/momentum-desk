@@ -37,9 +37,9 @@ jobs:
           push: true
           # Tag = short commit SHA, matching deploy.sh APP_VERSION.
           tags: |
-            ghcr.io/${{ github.repository }}:${{ steps.short.outputs.sha }}
-            ghcr.io/${{ github.repository }}:${{ github.sha }}
-            ghcr.io/${{ github.repository }}:latest
+            ghcr.io/voclain1/momentum-desk:${{ steps.short.outputs.sha }}
+            ghcr.io/voclain1/momentum-desk:${{ github.sha }}
+            ghcr.io/voclain1/momentum-desk:latest
           build-args: |
             APP_VERSION=${{ github.sha }}
             NEXT_PUBLIC_SENTRY_ENVIRONMENT=production
