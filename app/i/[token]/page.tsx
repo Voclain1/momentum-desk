@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { InvoiceDocument } from "@/app/_documents/invoice-document";
+import { PublicBanner, PublicFooter, PublicHero } from "@/app/_documents/public-shell";
 import { dateText } from "@/lib/documents/present";
 import { openInvoice } from "@/lib/invoices/public";
 import { formatMoney, money } from "@/lib/money";
@@ -56,24 +57,45 @@ export default async function PublicInvoicePage({ params, searchParams }: PagePr
           : { tone: "saved", text: `${owed} due by ${dateText(invoice.dueOn, seller.locale)}.` };
   const options = status === "void" || status === "paid" ? [] : await payOptions(onlineDeps, token);
   const notice = returned && returned !== "invalid" ? RETURN_MESSAGES[returned] : null;
+  const brand = await documentBrand(tenantData, invoice.organizationId);
+  const heroStatus =
+    status === "paid"
+      ? { label: "Paid in full", tone: "paid" as const }
+      : status === "void"
+        ? { label: "Cancelled", tone: "closed" as const }
+        : status === "overdue"
+          ? { label: "Overdue", tone: "overdue" as const }
+          : status === "partially_paid"
+            ? { label: "Partly paid", tone: "open" as const }
+            : { label: "Awaiting payment", tone: "open" as const };
   return (
     <main className="public-page">
+      <PublicHero
+        seller={seller.name}
+        brand={brand}
+        eyebrow={invoice.number ? `Invoice ${invoice.number}` : "Invoice"}
+        status={heroStatus}
+        amountLabel={status === "void" ? "Nothing owed" : status === "paid" ? "Paid in full" : `Amount due (${invoice.currency})`}
+        amount={status === "void" ? formatMoney(money(0n, invoice.currency), seller.locale) : status === "paid" ? formatMoney(money(invoice.totalMinor, invoice.currency), seller.locale) : owed}
+        facts={[
+          ["Due", dateText(invoice.dueOn, seller.locale)],
+          ["Issued", dateText(invoice.issuedOn, seller.locale)],
+        ]}
+        pdfHref={`/i/${token}/pdf`}
+      />
       {notice && !(status === "paid" && notice.tone === "saved") ? (
-        <p role="status" className={`settings-message ${notice.tone} public-banner`}>{notice.text}</p>
+        <PublicBanner tone={notice.tone === "saved" ? "saved" : "error"}>{notice.text}</PublicBanner>
       ) : null}
-      <p role="status" className={`settings-message ${banner.tone} public-banner`}>{banner.text}</p>
+      <PublicBanner tone={banner.tone === "saved" ? "saved" : "error"}>{banner.text}</PublicBanner>
       {options.length ? (
         <PayPanel
           amount={owed}
           choices={options.map((option) => ({ ...option, action: payAction.bind(null, token, option.connectionId) }))}
         />
       ) : null}
-      <InvoiceDocument invoice={invoice} seller={seller.name} locale={seller.locale} brand={await documentBrand(tenantData, invoice.organizationId)} />
-      <p className="public-download">
-        <a href={`/i/${token}/pdf`} className="link-button" download>Download PDF</a>
-      </p>
+      <InvoiceDocument invoice={invoice} seller={seller.name} locale={seller.locale} brand={brand} />
       {status === "void" || status === "paid" ? null : <StopReminders action={stopRemindersAction.bind(null, token)} />}
-      <p className="public-download form-hint">Sent with MomentumDesk · <a href="/privacy">Privacy</a></p>
+      <PublicFooter />
     </main>
   );
 }

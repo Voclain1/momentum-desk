@@ -42,11 +42,12 @@ export function Respond({
 
   return (
     <section className="panel public-respond" aria-label="Your answer">
-      <div className="row-buttons" role="tablist">
-        <button type="button" role="tab" aria-selected={mode === "accept"} className={mode === "accept" ? "new-button" : "link-button"} onClick={() => setMode("accept")}>
+      <div className="public-panel-head"><h3>Your answer</h3><p>Accept with a code we email you, or decline — either way the business is told straight away.</p></div>
+      <div className="public-tabs" role="tablist">
+        <button type="button" role="tab" aria-selected={mode === "accept"} className={mode === "accept" ? "public-tab active" : "public-tab"} onClick={() => setMode("accept")}>
           Accept
         </button>
-        <button type="button" role="tab" aria-selected={mode === "decline"} className={mode === "decline" ? "new-button" : "link-button"} onClick={() => setMode("decline")}>
+        <button type="button" role="tab" aria-selected={mode === "decline"} className={mode === "decline" ? "public-tab active" : "public-tab"} onClick={() => setMode("decline")}>
           Decline
         </button>
       </div>
@@ -61,7 +62,7 @@ export function Respond({
                 <input name="name" required maxLength={200} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
               </label>
               {recipientEmail ? (
-                <p className="form-hint">We will email a code to {recipientEmail} to confirm it is you.</p>
+                <p className="form-hint" title={recipientEmail}>We will email a code to {recipientEmail} to confirm it is you.</p>
               ) : (
                 <label className="settings-field">
                   <span>Your email</span>
@@ -77,7 +78,7 @@ export function Respond({
               <fieldset disabled={confirming}>
                 <label className="settings-field">
                   <span>6-digit code{pendingCode ? ` (sent to ${pendingCode.sentTo})` : ""}</span>
-                  <input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,7}" maxLength={7} required />
+                  <input className="public-code-input" name="code" inputMode="numeric" placeholder="000000" autoComplete="one-time-code" pattern="[0-9 ]{6,7}" maxLength={7} required />
                 </label>
                 <p className="form-hint">
                   By confirming, you accept this quote as shown above. This records your agreement; it is not an electronic signature.

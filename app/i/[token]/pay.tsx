@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { LockKeyhole } from "lucide-react";
 import type { PayState } from "./actions";
 
 export interface PayChoice {
@@ -33,9 +34,9 @@ function PayButton({ choice, amount }: { choice: PayChoice; amount: string }) {
 export function PayPanel({ choices, amount }: { choices: PayChoice[]; amount: string }) {
   return (
     <section className="panel public-respond" aria-label="Pay online">
-      <h3>Pay online</h3>
+      <div className="public-panel-head"><h3>Pay online</h3><p>Pay the full amount due through the business&apos;s own payment provider.</p></div>
       {choices.map((choice) => <PayButton key={choice.connectionId} choice={choice} amount={amount} />)}
-      <p className="form-hint">You will be taken to the provider&apos;s secure checkout. The invoice is marked paid once the provider confirms the payment.</p>
+      <p className="form-hint public-secure-note"><LockKeyhole size={14} strokeWidth={1.8} aria-hidden="true" /> You will be taken to the provider&apos;s secure checkout. The invoice is marked paid once the provider confirms the payment.</p>
     </section>
   );
 }
