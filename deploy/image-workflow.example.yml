@@ -1,0 +1,47 @@
+name: Image
+
+# Builds the MomentumDesk image in CI and pushes it to GHCR, so the
+# co-hosted VPS only ever pulls (docs/deploy-cohost.md). Building on the
+# shared SchoolKit/BetGenius box is the fallback, never the plan.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: image-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Short SHA (deploy.sh APP_VERSION)
+        id: short
+        run: echo "sha=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          # Tag = short commit SHA, matching deploy.sh APP_VERSION.
+          tags: |
+            ghcr.io/${{ github.repository }}:${{ steps.short.outputs.sha }}
+            ghcr.io/${{ github.repository }}:${{ github.sha }}
+            ghcr.io/${{ github.repository }}:latest
+          build-args: |
+            APP_VERSION=${{ github.sha }}
+            NEXT_PUBLIC_SENTRY_ENVIRONMENT=production
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

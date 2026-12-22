@@ -5,7 +5,21 @@ AI Revenue Operations for growing businesses. MomentumDesk connects the path fro
 - **Product specification:** [`docs/product-spec.md`](docs/product-spec.md) — scope, principles and milestones (M0–M7).
 - **Decisions log:** [`docs/decisions.md`](docs/decisions.md) — every technical and product decision, open or made.
 
-## Current state — M0 (global SaaS foundation), in progress
+## Current state — V1 built, design complete, pilot deployment in prep
+
+Milestones M0–M7 are built (auth/roles, tenant isolation with Postgres
+RLS, customers/leads/pipeline, catalogue, quotes with public acceptance,
+gapless invoicing, workspace-own Paystack/Stripe payments, receivables
+and collections, draft-only Momentum AI, dashboard, audit log, data
+export/erasure). The design system (royal blue, Outfit, A1+A2 logo) is
+applied across shell, dashboard, lists, details, public quote/invoice
+pages, PDFs, emails and landing. Next: pilot deployment, co-hosted for
+now on the existing SchoolKit/BetGenius VPS with hard resource caps —
+see [`docs/deploy-cohost.md`](docs/deploy-cohost.md) and
+[`docs/go-live.md`](docs/go-live.md). Not yet: billing/pricing for
+MomentumDesk itself, Bachs sandbox confirmation, legal review.
+
+The milestone notes below are the build record.
 
 Done:
 
@@ -42,17 +56,16 @@ Done:
 - Conversion and duplicates (`lib/leads/conversion.ts`, `lib/records/duplicates.ts`): a lead converts into a new customer (a company's contact person becomes its primary contact) or is linked to an existing customer it resembles; the lead keeps its timeline and tasks, and both records show the link. Possible duplicates by email, phone or name are listed on lead and customer pages and never merged automatically (D28). Converting needs sales and customer write access
 - Import and export (`/app/import`, `lib/transfer`, `lib/csv.ts`): customers and leads to and from CSV for owners and admins (D29). Imports check every row with the form rules and save nothing if any row fails, listing each problem by line and column; exports guard against spreadsheet formula injection
 
-## M2 (catalogue and quotes): done, except the visual design and quote-to-invoice conversion (M3)
+## M2 (catalogue and quotes): done
 
 - Decisions D12–D16 (`docs/decisions.md`): exact bigint arithmetic with fixed rounding points, per-currency catalogue prices, configurable tax rates, quote acceptance confirmed by an emailed code, hashed share links valid until revoked or superseded
 - Document arithmetic (`lib/documents/calc.ts`): line and document totals, tax-exclusive and tax-inclusive, with tests in 0-, 2- and 3-decimal currencies
 - Tax rates (Settings) and the catalogue (`/app/catalogue`, `lib/catalogue`): products and services with optional SKU, unit, category, default tax and one price per currency (never converted). Owners and admins edit; sales and finance can read
 - Quotes (`/app/quotes`, `lib/quotes`): a builder with lines from the catalogue (priced in the quote's currency) or typed, per-line discounts and tax, live totals using the same arithmetic as the server, tax-exclusive or tax-inclusive, notes and terms. Numbering is configurable in Settings (prefix, next number, digits) and never repeats. Drafts are edited freely; "Mark as sent" fixes the content and the customer's details. "Revise" starts the next revision as a draft; sending it supersedes the previous one, and every revision is kept. Accepted quotes can never be revised. A database trigger refuses any change to a sent quote's content whatever code runs. Quotes can start from a customer or a converted lead. Owner, admin and sales; finance and member cannot see them
 - Sharing and the customer's answer (`/q/{token}`, `lib/quotes/sharing.ts`, `lib/quotes/public.ts`): staff email a sent quote to its recipient or create a link to send themselves (shown once; only its hash is stored) and can revoke links. The customer, without an account, sees the quote as sent; the first view is recorded. Accepting takes their name and a 6-digit code emailed to the quote's recipient (10 minutes, 5 attempts, 5 codes an hour); the acceptance records name, verified email, time, IP address, browser and a fingerprint of the exact version, and is labelled as acceptance, not an e-signature. Declining needs no code and can give a reason. Expired quotes stay visible but can't be answered; links to a replaced revision show only a notice. The quote page lists this evidence, which the database keeps append-only
-- Quote PDF (`lib/documents/quote-pdf.ts`): drawn from the same copied snapshot as the web view (`lib/documents/present.ts`), A4, with the DejaVu Sans font embedded so every currency sign prints; long descriptions wrap and the table continues across pages. Staff download any revision (`/app/quotes/{id}/pdf`, drafts marked "DRAFT"); customers download from their link (`/q/{token}/pdf`), which stops with the link. Plain layout until the design system
-- Not yet: logo and brand colours on documents (with the design system), quote-to-invoice conversion (start of M3)
+- Quote PDF (`lib/documents/quote-pdf.ts`): drawn from the same copied snapshot as the web view (`lib/documents/present.ts`), A4, with the DejaVu Sans font embedded so every currency sign prints; long descriptions wrap and the table continues across pages. Staff download any revision (`/app/quotes/{id}/pdf`, drafts marked "DRAFT"); customers download from their link (`/q/{token}/pdf`), which stops with the link. Elevated document layout (Phase 5 design)
 
-## M3 (invoicing): done, except the visual design
+## M3 (invoicing): done
 
 - Decisions D30–D34 (`docs/decisions.md`): numbers at issue without gaps, issued invoices never change (void with a reason, then reissue), manual payments in the invoice currency without overpayment, accepted quotes convert once and verbatim, base-currency reporting in M5
 - Invoices (`/app/invoices`, `lib/invoices`): direct invoices with the same builder as quotes, or from an accepted quote ("Invoice this quote", or the list on the new-invoice page for finance), copying its lines and amounts exactly. Issuing assigns the next number and copies the payment instructions from Settings. Status is derived: issued, viewed, partly paid, paid, overdue, disputed, void. Disputes need a reason; voiding needs `invoices:void` (owner, admin), a reason and no valid payments. Owner, admin and finance; sales and member cannot see invoices
@@ -73,7 +86,7 @@ Done:
 
 End-to-end tests read emails from `e2e/.outbox/emails.jsonl` (`EMAIL_TEST_OUTBOX`, set by `playwright.config.ts`); the app refuses that setting unless `APP_URL` is localhost.
 
-## M5 (receivables and reminders): done, except the visual design
+## M5 (receivables and reminders): done
 
 - Background jobs (D18, `lib/jobs`, `pnpm worker`): a PostgreSQL queue enqueued in the same transaction as the change that causes it; workers claim with `FOR UPDATE SKIP LOCKED`, retry with back-off and give up after the last attempt. Failed jobs show in Settings with a Retry button. Daily jobs run once per workspace per local day
 - Receivables (`/app/receivables`, `lib/receivables`): ageing (current, 1–30, 31–60, 61–90, 90+) per currency, and in the base currency only when every currency has a rate (otherwise it says which are missing). Filters by age and "mine"

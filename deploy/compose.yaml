@@ -4,6 +4,15 @@
 # Values come from deploy/.env (see .env.example and docs/go-live.md).
 name: momentumdesk
 
+# Co-host safeguards (docs/deploy-cohost.md): every long-running service is
+# hard-capped so MomentumDesk can never starve neighbours on a shared VPS,
+# and logs rotate so they can never fill the disk.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 x-app-env: &app-env
   APP_URL: https://${DOMAIN:?set DOMAIN in deploy/.env}
   DATABASE_URL: postgresql://momentum_app:${APP_DB_PASSWORD:?}@db:5432/momentum
@@ -21,8 +30,16 @@ x-app-env: &app-env
   NEXT_PUBLIC_SENTRY_ENVIRONMENT: ${NEXT_PUBLIC_SENTRY_ENVIRONMENT:-production}
 
 x-app: &app
-  image: momentumdesk:${APP_VERSION:-latest}
+  image: ${APP_IMAGE:-momentumdesk}:${APP_VERSION:-latest}
   restart: unless-stopped
+  logging: *logging
+  deploy:
+    resources:
+      limits:
+        memory: 768M
+        cpus: "1.0"
+      reservations:
+        memory: 256M
   environment: *app-env
   depends_on:
     grants:
@@ -32,6 +49,16 @@ services:
   db:
     image: postgres:16
     restart: unless-stopped
+    logging: *logging
+    # Pilot-sized Postgres: small shared buffers, capped connections.
+    command: ["postgres", "-c", "shared_buffers=128MB", "-c", "effective_cache_size=512MB", "-c", "work_mem=8MB", "-c", "maintenance_work_mem=64MB", "-c", "max_connections=50"]
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+          cpus: "1.0"
+        reservations:
+          memory: 256M
     environment:
       POSTGRES_DB: momentum
       POSTGRES_USER: momentum_owner
@@ -47,7 +74,7 @@ services:
       retries: 20
 
   migrate:
-    image: momentumdesk:${APP_VERSION:-latest}
+    image: ${APP_IMAGE:-momentumdesk}:${APP_VERSION:-latest}
     build:
       context: ..
       args:
@@ -66,6 +93,12 @@ services:
       db:
         condition: service_healthy
     restart: "no"
+    logging: *logging
+    deploy:
+      resources:
+        limits:
+          memory: 1024M
+          cpus: "1.0"
 
   # After migrations, (re)grant the restricted app role its privileges,
   # including on tables the migrations just created.
@@ -81,9 +114,20 @@ services:
       migrate:
         condition: service_completed_successfully
     restart: "no"
+    logging: *logging
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: "0.5"
 
   app:
     <<: *app
+    # Loopback only: on a co-hosted VPS the existing Caddy (SchoolKit /
+    # BetGenius) owns 80/443 and reverse-proxies to this port. Never publish
+    # 3000 on a public interface. Override APP_HOST_PORT if 3100 is taken.
+    ports:
+      - "127.0.0.1:${APP_HOST_PORT:-3100}:3000"
     # Graceful shutdown: in-flight requests finish before the server exits.
     stop_grace_period: 30s
     healthcheck:
@@ -94,12 +138,29 @@ services:
 
   worker:
     <<: *app
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: "0.5"
+        reservations:
+          memory: 128M
     command: ["node_modules/.bin/tsx", "--tsconfig", "tsconfig.json", "scripts/worker.ts"]
     stop_grace_period: 60s
 
+  # Standalone only. On a co-hosted VPS do NOT start this: the existing
+  # Caddy owns 80/443. Enable with COMPOSE_PROFILES=standalone on a
+  # dedicated box.
   caddy:
     image: caddy:2
+    profiles: ["standalone"]
     restart: unless-stopped
+    logging: *logging
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: "0.5"
     ports:
       - "80:80"
       - "443:443"
