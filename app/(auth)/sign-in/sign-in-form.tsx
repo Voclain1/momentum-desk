@@ -43,14 +43,14 @@ export function SignInForm({ next }: { next: string }) {
   if (sentTo) {
     return (
       <FormMessage tone="success">
-        We sent a sign-in link to <strong>{sentTo}</strong>. It works once and expires in 10 minutes.
+        We sent a sign-in link to <strong className="block truncate" title={sentTo}>{sentTo}</strong> It works once and expires in 10 minutes.
       </FormMessage>
     );
   }
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      <div className="grid grid-cols-2 rounded-lg bg-[#eef2f0] p-1 text-sm" role="tablist">
+      <div className="grid grid-cols-2 rounded-full bg-[#eef3ff] p-1 text-sm" role="tablist">
         {(["password", "magic-link"] as const).map((option) => (
           <button
             key={option}
@@ -61,7 +61,7 @@ export function SignInForm({ next }: { next: string }) {
               setMode(option);
               setError("");
             }}
-            className={`rounded-md py-1.5 font-semibold ${mode === option ? "bg-white shadow-sm" : "text-[#5c676d]"}`}
+            className={`rounded-full py-2 font-semibold ${mode === option ? "bg-white shadow-sm" : "text-[#5c676d]"}`}
           >
             {option === "password" ? "Password" : "Email me a link"}
           </button>

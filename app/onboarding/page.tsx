@@ -15,7 +15,7 @@ export default async function OnboardingPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#fbfcff] px-4 py-10 text-[#16213d]">
+    <main className="md-onboarding text-[#16213d]">
       <div className="mx-auto max-w-2xl">
         <Link href="/" aria-label="MomentumDesk home" className="inline-flex">
           <Logo size={34} wordmark />
@@ -25,7 +25,7 @@ export default async function OnboardingPage() {
           These settings are independent: a business can be registered in one country, report in
           another currency and invoice customers in several. You can change them later.
         </p>
-        <div className="mt-8 rounded-xl border border-[#e3e9f7] bg-white p-6 shadow-sm sm:p-8">
+        <div className="md-onboarding-card">
           <OnboardingForm {...settingsOptions()} />
         </div>
       </div>

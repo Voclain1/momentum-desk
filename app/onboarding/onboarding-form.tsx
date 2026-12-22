@@ -9,7 +9,7 @@ import { slugify } from "@/lib/organizations/slug";
 import type { Option } from "@/lib/organizations/options";
 
 const inputClass =
-  "w-full rounded-lg border border-[#d7e0f4] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#2456e6] focus:ring-2 focus:ring-[#2456e6]/20";
+  "w-full min-w-0 rounded-2xl border border-[#d7e0f4] bg-[#fbfcff] px-4 py-3 text-sm outline-none focus:border-[#2456e6] focus:ring-2 focus:ring-[#2456e6]/20";
 
 function Label({ children, hint }: { children: React.ReactNode; hint?: React.ReactNode }) {
   return (
@@ -147,7 +147,7 @@ export function OnboardingForm({
   return (
     <form onSubmit={onSubmit} className="space-y-5">
       {error ? (
-        <p role="alert" className="rounded-lg bg-[#fff1ef] px-3 py-2 text-sm text-[#a5413a]">
+        <p role="alert" className="rounded-2xl bg-[#fff1ef] px-4 py-3 text-sm text-[#a5413a]">
           {error}
         </p>
       ) : null}
@@ -250,7 +250,7 @@ export function OnboardingForm({
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-lg bg-[#2456e6] px-4 py-3 text-sm font-bold text-white hover:bg-[#173a9e] disabled:opacity-60"
+        className="w-full rounded-full bg-gradient-to-br from-[#2f6bff] to-[#173a9e] px-4 py-3.5 text-sm font-bold text-white shadow-[0_12px_26px_rgba(36,86,230,0.4)] hover:brightness-110 disabled:opacity-60"
       >
         {pending ? "Creating workspace…" : "Create workspace"}
       </button>

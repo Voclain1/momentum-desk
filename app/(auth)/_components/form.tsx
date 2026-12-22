@@ -12,7 +12,7 @@ export function Field({
       <span className="mb-1.5 block text-sm font-semibold">{label}</span>
       <input
         {...input}
-        className="w-full rounded-lg border border-[#d7e0f4] px-3 py-2.5 text-sm outline-none focus:border-[#2456e6] focus:ring-2 focus:ring-[#2456e6]/20"
+        className="w-full min-w-0 rounded-2xl border border-[#d7e0f4] bg-[#fbfcff] px-4 py-3 text-sm outline-none focus:border-[#2456e6] focus:ring-2 focus:ring-[#2456e6]/20"
       />
       {hint ? <span className="mt-1 block text-xs text-[#68738f]">{hint}</span> : null}
     </label>
@@ -24,7 +24,7 @@ export function SubmitButton({ pending, children }: { pending: boolean; children
     <button
       type="submit"
       disabled={pending}
-      className="w-full rounded-lg bg-[#2456e6] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#173a9e] disabled:opacity-60"
+      className="w-full rounded-full bg-gradient-to-br from-[#2f6bff] to-[#173a9e] px-4 py-3 text-sm font-bold text-white shadow-[0_12px_26px_rgba(36,86,230,0.4)] hover:brightness-110 disabled:opacity-60"
     >
       {pending ? "Please wait…" : children}
     </button>
@@ -38,8 +38,8 @@ export function FormMessage({ tone, children }: { tone: "error" | "success"; chi
       role={tone === "error" ? "alert" : "status"}
       className={
         tone === "error"
-          ? "rounded-lg bg-[#fff1ef] px-3 py-2 text-sm text-[#a5413a]"
-          : "rounded-lg bg-[#e9f6f1] px-3 py-2 text-sm text-[#1d6b55]"
+          ? "rounded-2xl bg-[#fff1ef] px-4 py-3 text-sm text-[#a5413a]"
+          : "rounded-2xl bg-[#e9f6f1] px-4 py-3 text-sm text-[#1d6b55]"
       }
     >
       {children}

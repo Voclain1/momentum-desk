@@ -6,9 +6,9 @@ import { authClient, authErrorMessage } from "@/lib/auth/client";
 import { FormMessage } from "../../_components/form";
 
 const primary =
-  "w-full rounded-lg bg-[#2456e6] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#173a9e] disabled:opacity-60";
+  "w-full rounded-full bg-gradient-to-br from-[#2f6bff] to-[#173a9e] px-4 py-3 text-sm font-bold text-white shadow-[0_12px_26px_rgba(36,86,230,0.4)] hover:brightness-110 disabled:opacity-60";
 const secondary =
-  "w-full rounded-lg border border-[#d7e0f4] px-4 py-2.5 text-sm font-semibold text-[#16213d] hover:bg-[#fbfcff] disabled:opacity-60";
+  "w-full rounded-full border border-[#d7e0f4] bg-[#eef3ff] px-4 py-3 text-sm font-semibold text-[#173a9e] hover:bg-[#e2ebfe] disabled:opacity-60";
 
 export function AcceptInvitation({ invitationId }: { invitationId: string }) {
   const router = useRouter();
