@@ -51,9 +51,10 @@ export function PublicHero({
     >
       <div className="public-hero-top">
         <div className="public-seller">
+          {/* Hero logo is decorative: seller name sits beside it; the document carries the labelled logo. */}
           {brand?.logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- a small stored logo, served with its own long cache
-            <img className="public-seller-logo" src={brand.logoUrl} alt={`${seller} logo`} />
+            <img className="public-seller-logo" src={brand.logoUrl} alt="" />
           ) : (
             <span className="public-seller-initial" aria-hidden="true">
               {seller.trim().charAt(0).toUpperCase() || "S"}
