@@ -13,3 +13,9 @@
 		flush_interval -1
 	}
 }
+
+# www goes to the apex (standalone mode; co-host snippet in
+# docs/deploy-cohost.md does the same in the shared Caddyfile).
+www.{$DOMAIN} {
+	redir https://{$DOMAIN}{uri} permanent
+}

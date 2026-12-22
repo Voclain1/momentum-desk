@@ -1,0 +1,6 @@
+# MomentumDesk nightly backup on the co-hosted VPS.
+# Install for the deploy user:  crontab -e   (paste, adjust the path)
+# 02:17 UTC = 03:17 WAT, after school hours, before BetGenius morning posts.
+# Off-server target + dead-man's-switch URL live in deploy/.env
+# (BACKUP_RCLONE_REMOTE / BACKUP_RSYNC_TARGET / BACKUP_PING_URL).
+17 2 * * * cd /opt/momentumdesk/deploy && ./backup.sh >> backups/backup.log 2>&1
