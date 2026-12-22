@@ -9,13 +9,13 @@ import { slugify } from "@/lib/organizations/slug";
 import type { Option } from "@/lib/organizations/options";
 
 const inputClass =
-  "w-full rounded-lg border border-[#d5ddd9] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#167a62] focus:ring-2 focus:ring-[#167a62]/20";
+  "w-full rounded-lg border border-[#d7e0f4] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#2456e6] focus:ring-2 focus:ring-[#2456e6]/20";
 
 function Label({ children, hint }: { children: React.ReactNode; hint?: React.ReactNode }) {
   return (
     <>
       <span className="mb-1.5 block text-sm font-semibold">{children}</span>
-      {hint ? <span className="-mt-1 mb-1.5 block text-xs text-[#647178]">{hint}</span> : null}
+      {hint ? <span className="-mt-1 mb-1.5 block text-xs text-[#68738f]">{hint}</span> : null}
     </>
   );
 }
@@ -241,8 +241,8 @@ export function OnboardingForm({
           ))}
         </datalist>
         {preview ? (
-          <span className="mt-1.5 block text-xs text-[#647178]">
-            Amounts will look like <strong className="text-[#172126]">{preview}</strong>
+          <span className="mt-1.5 block text-xs text-[#68738f]">
+            Amounts will look like <strong className="text-[#16213d]">{preview}</strong>
           </span>
         ) : null}
       </label>
@@ -250,7 +250,7 @@ export function OnboardingForm({
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-lg bg-[#167a62] px-4 py-3 text-sm font-bold text-white hover:bg-[#13695a] disabled:opacity-60"
+        className="w-full rounded-lg bg-[#2456e6] px-4 py-3 text-sm font-bold text-white hover:bg-[#173a9e] disabled:opacity-60"
       >
         {pending ? "Creating workspace…" : "Create workspace"}
       </button>

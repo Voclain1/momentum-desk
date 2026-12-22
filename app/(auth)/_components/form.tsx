@@ -12,9 +12,9 @@ export function Field({
       <span className="mb-1.5 block text-sm font-semibold">{label}</span>
       <input
         {...input}
-        className="w-full rounded-lg border border-[#d5ddd9] px-3 py-2.5 text-sm outline-none focus:border-[#167a62] focus:ring-2 focus:ring-[#167a62]/20"
+        className="w-full rounded-lg border border-[#d7e0f4] px-3 py-2.5 text-sm outline-none focus:border-[#2456e6] focus:ring-2 focus:ring-[#2456e6]/20"
       />
-      {hint ? <span className="mt-1 block text-xs text-[#647178]">{hint}</span> : null}
+      {hint ? <span className="mt-1 block text-xs text-[#68738f]">{hint}</span> : null}
     </label>
   );
 }
@@ -24,7 +24,7 @@ export function SubmitButton({ pending, children }: { pending: boolean; children
     <button
       type="submit"
       disabled={pending}
-      className="w-full rounded-lg bg-[#167a62] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#13695a] disabled:opacity-60"
+      className="w-full rounded-lg bg-[#2456e6] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#173a9e] disabled:opacity-60"
     >
       {pending ? "Please wait…" : children}
     </button>
@@ -51,7 +51,7 @@ export function Heading({ title, children }: { title: string; children?: ReactNo
   return (
     <div className="mb-6">
       <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
-      {children ? <p className="mt-1.5 text-sm text-[#647178]">{children}</p> : null}
+      {children ? <p className="mt-1.5 text-sm text-[#68738f]">{children}</p> : null}
     </div>
   );
 }

@@ -15,7 +15,7 @@ export default async function ResetPasswordPage({ searchParams }: PageProps<"/re
           Password reset links work once and expire after an hour. Request a new one.
         </FormMessage>
         <p className="mt-6 text-center text-sm">
-          <Link href="/forgot-password" className="font-semibold text-[#167a62]">
+          <Link href="/forgot-password" className="font-semibold text-[#2456e6]">
             Send a new link
           </Link>
         </p>
