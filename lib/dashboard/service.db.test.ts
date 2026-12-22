@@ -7,7 +7,7 @@ import { recordPayment } from "@/lib/payments/service";
 import { createQuote, sendQuote } from "@/lib/quotes/service";
 import { createTenantData } from "@/lib/tenant/core";
 import { createTestDb, disconnectOwnerDb, resetDatabase } from "@/test/db";
-import { attention, dashboardFigures, recentFlow } from "./service";
+import { attention, dashboardFigures, dashboardHomeExtras, recentFlow } from "./service";
 
 const db = createTestDb();
 const data = createTenantData(db);
@@ -43,9 +43,13 @@ describe("the dashboard", () => {
     await sendQuote(data, actor, quote.id, 1, { today: "2026-11-10" });
 
     const figures = await dashboardFigures(data, organizationId, today, all);
-    expect(figures.pipeline).toEqual({ leads: 2, totals: [{ currency: "NGN", amountMinor: 50000000n }, { currency: "USD", amountMinor: 200000n }] });
+    expect(figures.pipeline).toEqual({ leads: 2, followUpsDue: 1, totals: [{ currency: "NGN", amountMinor: 50000000n }, { currency: "USD", amountMinor: 200000n }] });
     expect(figures.quotes).toEqual({ count: 1, totals: [{ currency: "NGN", amountMinor: 25000000n }] });
-    expect(figures.invoices).toEqual({ count: 3, overdue: 2, totals: [{ currency: "NGN", amountMinor: 11000000n }, { currency: "USD", amountMinor: 30000n }] });
+    expect(figures.invoices).toEqual({
+      count: 3, overdue: 2,
+      totals: [{ currency: "NGN", amountMinor: 11000000n }, { currency: "USD", amountMinor: 30000n }],
+      overdueTotals: [{ currency: "NGN", amountMinor: 6000000n }, { currency: "USD", amountMinor: 30000n }],
+    });
     expect(figures.collected).toEqual({ payments: 1, totals: [{ currency: "NGN", amountMinor: 4000000n }] });
 
     expect((await attention(data, organizationId, today, all)).map((i) => [i.kind, i.reason])).toEqual([
@@ -56,6 +60,14 @@ describe("the dashboard", () => {
       ["Lead", "Follow-up 2 days late"],
     ]);
     expect((await recentFlow(data, organizationId)).find((f) => f.label === "Leads created")?.count).toBe(2);
+
+    const extras = await dashboardHomeExtras(data, organizationId, today, { customers: true, payments: true });
+    expect(extras.customers).toBe(1);
+    expect(extras.latestPayment).toEqual({
+      customerName: "Okafor Farms", amountMinor: 4000000n, currency: "NGN", method: "cash", receivedOn: "2026-11-05",
+    });
+    expect(await dashboardHomeExtras(data, organizationId, today, { customers: false, payments: false }))
+      .toEqual({ customers: null, latestPayment: null });
 
     // A sales role sees the pipeline and quotes, not invoices or cash.
     const sales = { sales: true, quotes: true, invoices: false, payments: false, collections: false };

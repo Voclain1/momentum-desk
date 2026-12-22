@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FileText, Handshake, ReceiptText, UserPlus, type LucideIcon } from "lucide-react";
 import type { AttentionItem, Totals } from "@/lib/dashboard/service";
 import { formatMoney, money } from "@/lib/money";
 
@@ -19,7 +20,7 @@ export interface Card {
 export function MetricGrid({ cards, locale }: { cards: Card[]; locale: string }) {
   if (cards.length === 0) return null;
   return (
-    <section className="metric-grid" aria-label="Key figures">
+    <section className="metric-grid" aria-label="Pipeline and quotes">
       {cards.map((card) => (
         <Link href={card.href} className="metric-card" key={card.label}>
           <div><span>{card.label}</span></div>
@@ -31,11 +32,11 @@ export function MetricGrid({ cards, locale }: { cards: Card[]; locale: string })
   );
 }
 
-const kindIcons: Record<AttentionItem["kind"], { icon: string; className: string }> = {
-  Quote: { icon: "▱", className: "icon-0" },
-  Invoice: { icon: "!", className: "icon-1" },
-  Lead: { icon: "◇", className: "icon-2" },
-  Promise: { icon: "×", className: "icon-3" },
+const kindIcons: Record<AttentionItem["kind"], LucideIcon> = {
+  Quote: FileText,
+  Invoice: ReceiptText,
+  Lead: UserPlus,
+  Promise: Handshake,
 };
 
 export function AttentionPanel({ items, locale }: { items: AttentionItem[]; locale: string }) {
@@ -50,7 +51,9 @@ export function AttentionPanel({ items, locale }: { items: AttentionItem[]; loca
         <div className="action-list">
           {items.map((item) => (
             <div className="action-row" key={`${item.kind}-${item.href}-${item.reason}`}>
-              <span className={`action-icon ${kindIcons[item.kind].className}`} aria-hidden>{kindIcons[item.kind].icon}</span>
+              <span className="action-icon" aria-hidden>
+                {(() => { const Icon = kindIcons[item.kind]; return <Icon size={17} strokeWidth={1.8} />; })()}
+              </span>
               <div className="action-copy"><strong>{item.title}</strong><span>{item.reason}</span></div>
               <span className="pill">{item.kind}</span>
               <b>{item.amount ? formatMoney(money(item.amount.amountMinor, item.amount.currency), locale) : ""}</b>
