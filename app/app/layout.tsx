@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
-import { Search } from "lucide-react";
+import { Bell, Search } from "lucide-react";
 import { hasPermission, type Permission } from "@/lib/auth/authorization";
 import { requireWorkspace } from "@/lib/auth/session";
 import Link from "next/link";
 import { MobileNav, type CreateLink } from "./_components/mobile-nav";
 import { Sidebar } from "./_components/sidebar";
-import { Logo } from "../_components/logo";
+import { Avatar } from "./_components/list-ui";
+import { dateValue, todayIn } from "@/lib/dates";
+import { tenantData } from "@/lib/tenant";
 
 export const metadata: Metadata = {
   title: "Workspace — MomentumDesk",
@@ -39,30 +41,59 @@ export default async function WorkspaceLayout({ children }: LayoutProps<"/app">)
     .filter((link) => hasPermission(role, link.permission))
     .map(({ label, href }) => ({ label, href }));
 
+  // Nav badge pills + bell dot (§11.3): counts of work needing action,
+  // asked for only when the role may see that module.
+  const today = todayIn(organization.timezone);
+  const scoped = tenantData.scoped(organization.id);
+  const [followUpsDue, quotesAwaiting, overdueInvoices] = await Promise.all([
+    hasPermission(role, "sales:read")
+      ? scoped.lead.count({ where: { archivedAt: null, closedAt: null, nextFollowUpOn: { lte: dateValue(today) } } })
+      : 0,
+    hasPermission(role, "quotes:read")
+      ? scoped.quote.count({ where: { status: "sent", expiresOn: { gte: dateValue(today) } } })
+      : 0,
+    hasPermission(role, "invoices:read")
+      ? scoped.invoice.count({ where: { status: "issued", outstandingMinor: { gt: 0 }, dueOn: { lt: dateValue(today) } } })
+      : 0,
+  ]);
+  const navBadges: Record<string, number> = {
+    "/app/leads": followUpsDue,
+    "/app/quotes": quotesAwaiting,
+    "/app/invoices": overdueInvoices,
+    "/app/receivables": overdueInvoices,
+  };
+  const attentionCount = followUpsDue + quotesAwaiting + overdueInvoices;
+
   return (
     <div className="app-shell">
-      <Sidebar workspace={workspace} />
+      <Sidebar workspace={workspace} badges={navBadges} />
       <main className="content">
         {/* Mobile greeting header (Phase 2). Desktop keeps the sidebar +
             per-page topbar; Phase 3 brings the full home hierarchy. */}
         <header className="shell-header">
-          <div className="shell-brand">
-            <Logo size={26} wordmark tone="dark" />
-          </div>
-          <div className="shell-greeting">
-            <strong>
-              {greeting(organization.timezone)}, {firstName}
-            </strong>
-            <small>
-              {organization.name} · let&apos;s move some money today
-            </small>
+          <div className="shell-top">
+            <Avatar name={user.name} size="lg" />
+            <div className="shell-greeting">
+              <strong>
+                {greeting(organization.timezone)}, {firstName}
+              </strong>
+              <small>{organization.name}</small>
+            </div>
+            <Link
+              href="/app/tasks"
+              className="shell-bell"
+              aria-label={attentionCount > 0 ? `Tasks, ${attentionCount} needing attention` : "Tasks"}
+            >
+              <Bell aria-hidden size={19} strokeWidth={1.9} />
+              {attentionCount > 0 ? <i aria-hidden /> : null}
+            </Link>
           </div>
           <form className="shell-search" role="search" action="/app/customers">
             <Search aria-hidden size={17} strokeWidth={1.8} />
             <input
               type="search"
               name="q"
-              placeholder="Search customers"
+              placeholder="Search customers, invoices…"
               aria-label="Search customers"
             />
           </form>

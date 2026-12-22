@@ -10,11 +10,12 @@ import { tenantData } from "@/lib/tenant";
 import { requireTenant } from "@/lib/tenant/server";
 import { ArchiveButton } from "../../customers/[id]/customer-panels";
 import { PossibleDuplicates } from "../../_components/duplicates";
+import { HeroFacts } from "../../_components/list-ui";
 import { NoAccess } from "../../_components/no-access";
 import { RecordWork } from "../../work/record-work";
 import { convertLeadAction, setLeadArchivedAction, updateLeadAction } from "../actions";
 import { LeadForm } from "../lead-form";
-import { leadFormData } from "../page-data";
+import { formatValue, leadFormData } from "../page-data";
 import { ConversionPanel } from "./conversion-panel";
 import { aiAvailable } from "@/lib/ai/server";
 import { leadAssistAction, logLeadActivityAction } from "../../ai/actions";
@@ -46,13 +47,22 @@ export default async function LeadPage({ params }: PageProps<"/app/leads/[id]">)
 
   return (
     <>
-      <header className="topbar">
+      <header className="topbar detail-hero">
         <div>
           <p>
             <Link href="/app/leads" className="crumb">LEADS</Link> · {lead.stage.name.toUpperCase()}
             {lead.archivedAt ? " · ARCHIVED" : ""}
           </p>
           <h1>{leadName(lead)}</h1>
+          <HeroFacts facts={[
+            { label: "Stage", value: lead.stage.name },
+            ...(formatValue(lead, organization.locale)
+              ? [{ label: "Estimated value", value: formatValue(lead, organization.locale)! }]
+              : []),
+            ...(lead.nextFollowUpOn
+              ? [{ label: "Follow up", value: new Intl.DateTimeFormat(organization.locale, { dateStyle: "medium", timeZone: "UTC" }).format(lead.nextFollowUpOn) }]
+              : []),
+          ]} />
         </div>
         {canEdit ? (
           <div className="header-actions">

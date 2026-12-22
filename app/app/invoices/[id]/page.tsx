@@ -20,10 +20,11 @@ import { collectionsDraftAction, sendCollectionMessageAction } from "../../ai/ac
 import { CollectionMessagePanel } from "../../ai/panels";
 import { PROVIDERS } from "@/lib/payments/providers";
 import { leadName } from "@/lib/leads/labels";
-import { formatMoney, money, toDecimalString } from "@/lib/money";
+import { formatMoney, formatMoneyWhole, money, toDecimalString } from "@/lib/money";
 import { PAYMENT_METHODS } from "@/lib/payments/service";
 import { tenantData } from "@/lib/tenant";
 import { requireTenant } from "@/lib/tenant/server";
+import { HeroFacts, ItemRows, JourneyTimeline, type JourneyStep } from "../../_components/list-ui";
 import { NoAccess } from "../../_components/no-access";
 import { newLine } from "../../quotes/builder-values";
 import { builderOptions } from "../../quotes/page-data";
@@ -88,23 +89,64 @@ export default async function InvoicePage({ params }: PageProps<"/app/invoices/[
   const REFUND_STATUS: Record<string, string> = { pending: "processing", succeeded: "refunded", failed: "failed" };
   const time = new Intl.DateTimeFormat(organization.locale, { dateStyle: "medium", timeStyle: "short", timeZone: organization.timezone });
 
+  const shortDay = new Intl.DateTimeFormat(organization.locale, { day: "numeric", month: "short", timeZone: "UTC" });
+  const firstViewed = invoice.viewedAt ?? activity.events.at(-1)?.createdAt ?? null;
+  const paidInFullOn = outstanding <= 0n && invoice.status === "issued"
+    ? invoice.allocations.filter((a) => !a.payment.voidedAt).map((a) => a.payment.receivedOn).sort((a, b) => b.getTime() - a.getTime())[0] ?? null
+    : null;
+  const journey: JourneyStep[] = isDraft
+    ? [
+        { label: "Draft", date: shortDay.format(invoice.createdAt), state: "current" },
+        { label: "Due", date: shortDay.format(invoice.dueOn), state: "todo" },
+      ]
+    : invoice.status === "void"
+      ? [
+          { label: "Issued", date: invoice.issuedAt ? shortDay.format(invoice.issuedAt) : null, state: "done" },
+          { label: "Voided", date: invoice.voidedAt ? shortDay.format(invoice.voidedAt) : null, state: "alert" },
+        ]
+      : [
+          { label: "Issued", date: invoice.issuedAt ? shortDay.format(invoice.issuedAt) : shortDay.format(invoice.issuedOn), state: "done" },
+          { label: "Viewed", date: firstViewed ? shortDay.format(firstViewed) : null, state: firstViewed ? "done" : "todo" },
+          { label: "Due", date: shortDay.format(invoice.dueOn), state: shown === "overdue" ? "alert" : paidInFullOn ? "done" : "current" },
+          { label: "Paid", date: paidInFullOn ? shortDay.format(paidInFullOn) : null, state: paidInFullOn ? "done" : "todo" },
+        ];
+  const itemRows = (
+    <ItemRows
+      items={invoice.items.map((item) => ({
+        id: item.id,
+        description: item.description,
+        meta: `${formatScaled(item.quantityMilli, 3)}${item.unit ? ` ${item.unit}` : ""} × ${formatMoneyWhole(money(item.unitPriceMinor, invoice.currency), organization.locale)}`,
+        amount: formatMoneyWhole(money(item.grossMinor, invoice.currency), organization.locale),
+      }))}
+    />
+  );
+
   const header = (
-    <header className="topbar">
+    <header className="topbar detail-hero">
       <div>
         <p>
           <Link href="/app/invoices" className="crumb">INVOICES</Link> · <span className={`status-pill ${shown}`}>{INVOICE_STATUS_LABELS[shown]}</span>
         </p>
         <h1>{invoice.number ?? "Draft invoice"} — {invoice.customer.displayName}</h1>
+        {invoice.status === "issued" ? (
+          <p className="hero-owed">
+            <span>Still owed</span>
+            <strong className="num">{show(outstanding)}</strong>
+          </p>
+        ) : null}
+        <HeroFacts facts={[
+          { label: "Total", value: formatMoneyWhole(money(invoice.totalMinor, invoice.currency), organization.locale) },
+          ...(invoice.status === "issued" ? [{ label: "Paid so far", value: formatMoneyWhole(money(invoice.paidMinor, invoice.currency), organization.locale) }] : [{ label: "Due", value: day.format(invoice.dueOn) }]),
+        ]} />
       </div>
     </header>
   );
 
   const side = (
     <aside className="record-side">
-      <section className="panel contacts-panel" aria-label="Status">
+      <section className="panel contacts-panel" aria-label="Invoice actions">
         <div className="panel-heading">
           <div>
-            <h3>Status</h3>
             <p>
               {isDraft
                 ? invoice.quoteId
@@ -484,9 +526,12 @@ export default async function InvoicePage({ params }: PageProps<"/app/invoices/[
   return (
     <>
       {header}
-      <p className="record-meta">Due {day.format(invoice.dueOn)}</p>
+      <JourneyTimeline steps={journey} label="Invoice journey" />
       <section className="quote-page">
-        <InvoiceDocument invoice={invoice} seller={organization.name} locale={organization.locale} brand={brand} />
+        <div className="record-main">
+          {itemRows}
+          <InvoiceDocument invoice={invoice} seller={organization.name} locale={organization.locale} brand={brand} />
+        </div>
         {side}
       </section>
     </>

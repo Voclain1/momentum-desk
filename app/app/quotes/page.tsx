@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { todayIn } from "@/lib/dates";
-import { formatMoney, money } from "@/lib/money";
+import { formatMoneyHero, formatMoneyWhole, money } from "@/lib/money";
+import { dateValue } from "@/lib/dates";
 import { displayStatus, listQuotes, STATUS_FILTERS, type StatusFilter } from "@/lib/quotes/service";
 import { tenantData } from "@/lib/tenant";
 import { requireTenant } from "@/lib/tenant/server";
+import { FileText, SearchX } from "lucide-react";
+import { ChipFilters, EmptyState, RowAvatar, SummaryBand } from "../_components/list-ui";
 import { NoAccess } from "../_components/no-access";
 import { STATUS_LABELS } from "./labels";
 
@@ -12,7 +15,7 @@ export const metadata: Metadata = { title: "Quotes — MomentumDesk" };
 
 const one = (value: string | string[] | undefined) => (typeof value === "string" ? value : undefined);
 const FILTER_LABELS: Record<StatusFilter, string> = {
-  open: "Open (draft and sent)", draft: "Drafts", sent: "Sent", accepted: "Accepted", rejected: "Rejected", all: "All",
+  open: "All open", draft: "Drafts", sent: "Sent", accepted: "Accepted", rejected: "Rejected", all: "All",
 };
 
 export default async function QuotesPage({ searchParams }: PageProps<"/app/quotes">) {
@@ -25,6 +28,17 @@ export default async function QuotesPage({ searchParams }: PageProps<"/app/quote
   const { items, total, page, pageCount } = await listQuotes(tenantData, organization.id, query);
   const today = todayIn(organization.timezone);
   const date = new Intl.DateTimeFormat(organization.locale, { dateStyle: "medium", timeZone: "UTC" });
+  const show = (minor: bigint, currency: string) => formatMoneyWhole(money(minor, currency), organization.locale);
+  const hero = (minor: bigint, currency: string) => formatMoneyHero(money(minor, currency), organization.locale);
+  const scoped = tenantData.scoped(organization.id);
+  const [awaiting, drafts, accepted] = await Promise.all([
+    scoped.quote.groupBy({ by: ["currency"], where: { status: "sent", expiresOn: { gte: dateValue(today) } }, _sum: { totalMinor: true }, _count: true }),
+    scoped.quote.count({ where: { status: "draft" } }),
+    scoped.quote.groupBy({ by: ["currency"], where: { status: "accepted" }, _sum: { totalMinor: true } }),
+  ]);
+  const joinTotals = (rows: { currency: string; _sum: { totalMinor: bigint | null } }[], format: typeof show) =>
+    rows.length ? rows.map((row) => format(row._sum.totalMinor ?? 0n, row.currency)).join(" · ") : show(0n, organization.baseCurrency);
+  const awaitingCount = awaiting.reduce((n: number, row: { _count: number }) => n + row._count, 0);
 
   const href = (changes: Record<string, string | number | undefined>) => {
     const next = new URLSearchParams();
@@ -39,8 +53,8 @@ export default async function QuotesPage({ searchParams }: PageProps<"/app/quote
     <>
       <header className="topbar">
         <div>
-          <p>QUOTES</p>
           <h1>Quotes</h1>
+          <p className="page-sub">{awaitingCount} awaiting a reply · {drafts} {drafts === 1 ? "draft" : "drafts"}</p>
         </div>
         {tenant.can("quotes:write") ? (
           <div className="header-actions">
@@ -48,12 +62,18 @@ export default async function QuotesPage({ searchParams }: PageProps<"/app/quote
           </div>
         ) : null}
       </header>
+      <SummaryBand
+        label="Awaiting a reply"
+        value={joinTotals(awaiting, show)}
+        pills={[
+          { label: "Sent", value: String(awaitingCount) },
+          { label: "Drafts", value: String(drafts) },
+          { label: "Accepted", value: joinTotals(accepted, hero) },
+        ]}
+      />
       <form className="list-filters" role="search" action="/app/quotes">
-        <input type="search" name="q" defaultValue={query.q} placeholder="Search number, customer or recipient" aria-label="Search quotes" />
-        <select name="status" defaultValue={status} aria-label="Status">
-          {STATUS_FILTERS.map((value) => <option key={value} value={value}>{FILTER_LABELS[value]}</option>)}
-        </select>
-        <button type="submit" className="new-button">Filter</button>
+        <input type="search" name="q" defaultValue={query.q} placeholder="Search number or customer" aria-label="Search quotes" />
+        <ChipFilters name="status" value={status} label="Status" options={STATUS_FILTERS.map((value) => ({ value, label: FILTER_LABELS[value] }))} />
       </form>
       <section className="panel">
         <div className="panel-heading">
@@ -63,25 +83,31 @@ export default async function QuotesPage({ searchParams }: PageProps<"/app/quote
           </div>
         </div>
         {items.length === 0 ? (
-          <p className="team-empty">{query.q || status !== "open" ? "No quotes match these filters." : "No open quotes."}</p>
+          query.q || status !== "open" ? (
+            <EmptyState icon={SearchX} title="No quotes match these filters." hint="Try a different search, or clear the filters to see every quote." action={{ href: "/app/quotes", label: "Clear filters" }} />
+          ) : (
+            <EmptyState icon={FileText} title="No open quotes." hint="Send a quote and it will wait here for the customer to accept." action={tenant.can("quotes:write") ? { href: "/app/quotes/new", label: "Create your first quote" } : undefined} />
+          )
         ) : (
-          <table className="team-table">
+          <table className="team-table card-table">
             <thead>
-              <tr><th>Quote</th><th>Customer</th><th>Status</th><th>Valid until</th><th className="num">Total</th></tr>
+              <tr><th>Quote</th><th>Status</th><th>Valid until</th><th className="num">Total</th></tr>
             </thead>
             <tbody>
               {items.map((quote) => {
                 const shown = displayStatus(quote, today);
                 return (
                   <tr key={quote.id}>
-                    <td>
-                      <Link href={`/app/quotes/${quote.id}`} className="row-link"><strong>{quote.number}</strong></Link>
-                      {quote.revision > 1 ? <small>Revision {quote.revision}</small> : null}
+                    <td className="cell-main">
+                      <RowAvatar name={quote.customer.displayName} />
+                      <span className="cell-copy">
+                        <Link href={`/app/quotes/${quote.id}`} className="row-link"><strong title={quote.customer.displayName}>{quote.customer.displayName}</strong></Link>
+                        <small title={`${quote.number}${quote.revision > 1 ? ` · revision ${quote.revision}` : ""} · valid until ${date.format(quote.expiresOn)}`}>{quote.number}{quote.revision > 1 ? ` · revision ${quote.revision}` : ""} · valid until {date.format(quote.expiresOn)}</small>
+                      </span>
                     </td>
-                    <td>{quote.customer.displayName}</td>
-                    <td><span className={`status-pill ${shown}`}>{STATUS_LABELS[shown]}</span></td>
-                    <td>{date.format(quote.expiresOn)}</td>
-                    <td className="num">{formatMoney(money(quote.totalMinor, quote.currency), organization.locale)}</td>
+                    <td className="cell-status" data-label="Status"><span className={`status-pill ${shown}`}>{STATUS_LABELS[shown]}</span></td>
+                    <td className="cell-extra" data-label="Valid until">{date.format(quote.expiresOn)}</td>
+                    <td className="num cell-amount" data-label="Total">{show(quote.totalMinor, quote.currency)}</td>
                   </tr>
                 );
               })}

@@ -4,6 +4,8 @@ import {
   CurrencyMismatchError,
   currencyExponent,
   formatMoney,
+  formatMoneyHero,
+  formatMoneyWhole,
   fromDecimalString,
   InvalidAmountError,
   isCurrencyCode,
@@ -145,6 +147,18 @@ describe("formatMoney", () => {
     expect(formatMoney(fromDecimalString("123456789012345678.91", "USD"), "en-US")).toBe(
       "$123,456,789,012,345,678.91",
     );
+  });
+
+  it("drops a trailing .00 in rows but keeps real minor units", () => {
+    expect(formatMoneyWhole(fromDecimalString("850000", "NGN"), "en-NG")).toBe("₦850,000");
+    expect(formatMoneyWhole(fromDecimalString("850000.50", "NGN"), "en-NG")).toBe("₦850,000.50");
+    expect(formatMoneyWhole(fromDecimalString("1500", "JPY"), "en-US")).toContain("1,500");
+  });
+
+  it("abbreviates millions in hero pills only", () => {
+    expect(formatMoneyHero(fromDecimalString("4820000", "NGN"), "en-NG")).toBe("₦4.82m");
+    expect(formatMoneyHero(fromDecimalString("1358500", "NGN"), "en-NG")).toBe("₦1.36m");
+    expect(formatMoneyHero(fromDecimalString("850000", "NGN"), "en-NG")).toBe("₦850,000");
   });
 
   it("supports a compact dashboard form", () => {

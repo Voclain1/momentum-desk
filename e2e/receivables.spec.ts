@@ -69,7 +69,7 @@ test("an owner sets up reminders and rates, works an invoice's collection, and a
 
   // It shows up in receivables, in the current bucket.
   await page.goto("/app/receivables");
-  await expect(page.getByRole("region", { name: "Ageing" })).toContainText("₦80,000.00");
+  await expect(page.getByRole("region", { name: "Ageing" })).toContainText("₦80,000");
   await expect(page.getByRole("region", { name: "Open invoices" })).toContainText("Adeyemi Foods");
 
   // Owner, promise, note; then the promise is cancelled.

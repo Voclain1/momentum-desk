@@ -73,8 +73,7 @@ test("a salesperson works leads through the pipeline, with totals kept per curre
   await page.goto("/app/leads");
   await expect(page.getByRole("link", { name: "Tom Hart" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Ada Obi · Obi Farms" })).toHaveCount(0);
-  await page.getByLabel("Status").selectOption("won");
-  await page.getByRole("button", { name: "Filter" }).click();
+  await page.getByRole("group", { name: "Status" }).getByRole("button", { name: "Won" }).click();
   await expect(page.getByRole("link", { name: "Ada Obi · Obi Farms" })).toBeVisible();
 
   // Reopen it and check the overdue filter. Open the page directly so the

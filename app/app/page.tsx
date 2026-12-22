@@ -86,9 +86,9 @@ export default async function DashboardPage() {
     // summary for collections roles, quote assist in the builder for
     // sales roles. There is no standalone AI page to link to.
     ...(can.collections
-      ? [{ label: "Momentum AI", href: "/app/receivables", icon: Sparkles }]
+      ? [{ label: "Momentum AI", href: "/app/receivables", icon: Sparkles, deep: true }]
       : tenant.can("quotes:write")
-        ? [{ label: "Momentum AI", href: "/app/quotes/new", icon: Sparkles }]
+        ? [{ label: "Momentum AI", href: "/app/quotes/new", icon: Sparkles, deep: true }]
         : []),
   ];
 
@@ -145,6 +145,10 @@ export default async function DashboardPage() {
       {isEmpty ? null : (
       <HeroStats
         locale={organization.locale}
+        lead={{
+          heading: `${monthLabel} is moving`,
+          body: "Collected, waiting and what needs a nudge — in each currency on its own, never added together.",
+        }}
         collected={
           figures.collected
             ? {
@@ -160,7 +164,7 @@ export default async function DashboardPage() {
                 note:
                   figures.invoices.count === 0
                     ? "No invoices outstanding"
-                    : `${figures.invoices.count} ${figures.invoices.count === 1 ? "invoice" : "invoices"} outstanding, ${figures.invoices.overdue} overdue`,
+                    : `${figures.invoices.count} ${figures.invoices.count === 1 ? "invoice" : "invoices"} · ${figures.invoices.overdue} overdue`,
               }
             : null
         }
@@ -169,50 +173,49 @@ export default async function DashboardPage() {
 
       <header className="topbar dashboard-topbar">
         <div>
-          <p>{organization.name.toUpperCase()}</p>
-          <h1>{greeting(organization.timezone)}, {firstName}.</h1>
+          <h1>{greeting(organization.timezone)}, {firstName}</h1>
+          <p className="dashboard-date">
+            {new Intl.DateTimeFormat(organization.locale, { weekday: "long", day: "numeric", month: "long", timeZone: organization.timezone }).format(new Date())}
+            {" · "}let&apos;s move some money today
+          </p>
         </div>
         <div className="header-actions">
-          {tenant.can("sales:write") ? <Link href="/app/leads/new" className="icon-button text-button link-as-button">＋ Lead</Link> : null}
-          {tenant.can("quotes:write") ? <Link href="/app/quotes/new" className="icon-button text-button link-as-button">＋ Quote</Link> : null}
-          {tenant.can("invoices:write") ? <Link href="/app/invoices/new" className="new-button link-as-button">＋ Invoice</Link> : null}
+          {tenant.can("invoices:write") ? <Link href="/app/invoices/new" className="new-button link-as-button"><span aria-hidden>＋</span> New invoice</Link> : null}
         </div>
       </header>
 
       <SetupChecklist tenant={tenant} />
 
-      <section className="hero-row">
-        <div>
-          <h2>Your revenue desk</h2>
-          <p>What needs attention across your pipeline and cash flow.</p>
-          <p className="currency-basis">Amounts are shown in their own currencies and never added together.</p>
-        </div>
-      </section>
-
       <ToolTiles tiles={tiles} />
       {isEmpty && emptyActions.length > 0 ? (
         <EmptyHome actions={emptyActions} />
       ) : (
-        <>
-          <InsightBanner insight={insight} locale={organization.locale} />
-          <section className="home-columns">
-            <NextMoveCard move={move} locale={organization.locale} />
+        <section className="home-focus">
+          <div className="home-focus-banner">
+            <h3 className="home-section-title">Needs your attention</h3>
+            <InsightBanner insight={insight} locale={organization.locale} />
+          </div>
+          <NextMoveCard move={move} locale={organization.locale} />
+          <div className="home-focus-side">
             {can.payments || can.invoices ? (
               <MomentumMeter value={meter} monthLabel={monthLabel} locale={organization.locale} otherCurrencies={otherCurrencies} />
             ) : null}
-          </section>
-          {celebration ? (
-            <CelebrationCard payment={celebration} locale={organization.locale} receivedLabel={receivedLabel} />
-          ) : null}
-        </>
+            {celebration ? (
+              <CelebrationCard payment={celebration} locale={organization.locale} receivedLabel={receivedLabel} />
+            ) : null}
+          </div>
+          <div className="home-focus-attention">
+            <AttentionPanel items={items} locale={organization.locale} />
+          </div>
+        </section>
       )}
 
       <MetricGrid cards={cards} locale={organization.locale} />
 
       <section className="main-grid">
-        <AttentionPanel items={items} locale={organization.locale} />
         <RevenueFlowPanel flow={flow} canSeeMetrics={can.sales || can.invoices} />
       </section>
+      <p className="currency-basis">Amounts are shown in their own currencies and never added together.</p>
 
       <MyTasks tenant={tenant} />
       <RecentActivity tenant={tenant} />

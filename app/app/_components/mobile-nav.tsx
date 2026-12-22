@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { Filter, House, Menu, Plus, ReceiptText, Settings, Users, X } from "lucide-react";
+import { Filter, House, LayoutGrid, Plus, ReceiptText, Settings, Users, X } from "lucide-react";
 import { isCurrent, navItems } from "./nav-links";
 import { SignOutButton } from "./sign-out-button";
 
@@ -44,7 +44,7 @@ export function MobileNav({
   const toggle = (next: Exclude<Panel, null>) => setPanel(panel === next ? null : next);
 
   const tabs = [
-    { label: "Overview", href: "/app", icon: House },
+    { label: "Home", href: "/app", icon: House },
     { label: "Pipeline", href: "/app/pipeline", icon: Filter },
   ];
   const invoicesCurrent = isCurrent(pathname, "/app/invoices");
@@ -151,7 +151,7 @@ export function MobileNav({
           className={panel === "more" ? "active" : undefined}
           onClick={() => toggle("more")}
         >
-          <Menu aria-hidden size={21} strokeWidth={1.8} />
+          <LayoutGrid aria-hidden size={21} strokeWidth={1.8} />
           <span>More</span>
         </button>
       </nav>

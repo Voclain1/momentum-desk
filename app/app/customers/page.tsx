@@ -3,6 +3,8 @@ import Link from "next/link";
 import { listCustomers, SORTS, type CustomerQuery, type CustomerSort } from "@/lib/customers/service";
 import { tenantData } from "@/lib/tenant";
 import { requireTenant } from "@/lib/tenant/server";
+import { SearchX, Users } from "lucide-react";
+import { ChipFilters, EmptyState, RowAvatar } from "../_components/list-ui";
 import { NoAccess } from "../_components/no-access";
 
 export const metadata: Metadata = { title: "Customers — MomentumDesk" };
@@ -39,8 +41,9 @@ export default async function CustomersPage({ searchParams }: PageProps<"/app/cu
     <>
       <header className="topbar">
         <div>
-          <p>CUSTOMERS</p>
+
           <h1>{query.archived ? "Archived customers" : "Customers"}</h1>
+          <p className="page-sub">{total} {total === 1 ? "customer" : "customers"}</p>
         </div>
         <div className="header-actions">
           {tenant.can("data:export") ? (
@@ -62,11 +65,16 @@ export default async function CustomersPage({ searchParams }: PageProps<"/app/cu
 
       <form className="list-filters" role="search" action="/app/customers">
         <input type="search" name="q" defaultValue={query.q} placeholder="Search name, email, tax ID, contact or tag" aria-label="Search customers" />
-        <select name="type" defaultValue={query.type ?? ""} aria-label="Type">
-          <option value="">All types</option>
-          <option value="organization">Organizations</option>
-          <option value="person">People</option>
-        </select>
+        <ChipFilters
+          name="type"
+          value={query.type ?? ""}
+          label="Type"
+          options={[
+            { value: "", label: "All types" },
+            { value: "organization", label: "Organizations" },
+            { value: "person", label: "People" },
+          ]}
+        />
         <select name="sort" defaultValue={query.sort} aria-label="Sort">
           <option value="name">Name A–Z</option>
           <option value="recent">Recently updated</option>
@@ -87,11 +95,15 @@ export default async function CustomersPage({ searchParams }: PageProps<"/app/cu
           </div>
         </div>
         {items.length === 0 ? (
-          <p className="team-empty">
-            {query.q || query.type ? "No customers match these filters." : query.archived ? "No archived customers." : "No customers yet."}
-          </p>
+          query.q || query.type ? (
+            <EmptyState icon={SearchX} title="No customers match these filters." hint="Try a different search, or clear the filters to see everyone." action={{ href: "/app/customers", label: "Clear filters" }} />
+          ) : query.archived ? (
+            <EmptyState icon={Users} title="No archived customers." hint="Customers you archive will rest here, out of the way." />
+          ) : (
+            <EmptyState icon={Users} title="No customers yet." hint="Add the people you sell to, then quote and invoice them in a few taps." action={tenant.can("customers:write") ? { href: "/app/customers/new", label: "Add your first customer" } : undefined} />
+          )
         ) : (
-          <table className="team-table">
+          <table className="team-table card-table">
             <thead>
               <tr>
                 <th>Name</th>
@@ -105,15 +117,18 @@ export default async function CustomersPage({ searchParams }: PageProps<"/app/cu
                 const contact = customer.contacts[0];
                 return (
                   <tr key={customer.id}>
-                    <td>
-                      <Link href={`/app/customers/${customer.id}`} className="row-link">
-                        <strong>{customer.displayName}</strong>
-                      </Link>
-                      <small>{customer.type === "person" ? "Person" : "Organization"}{customer.email ? ` · ${customer.email}` : ""}</small>
+                    <td className="cell-main">
+                      <RowAvatar name={customer.displayName} />
+                      <span className="cell-copy">
+                        <Link href={`/app/customers/${customer.id}`} className="row-link">
+                          <strong title={customer.displayName}>{customer.displayName}</strong>
+                        </Link>
+                        <small title={`${customer.type === "person" ? "Person" : "Organization"}${customer.email ? ` · ${customer.email}` : ""}`}>{customer.type === "person" ? "Person" : "Organization"}{customer.email ? ` · ${customer.email}` : ""}</small>
+                      </span>
                     </td>
-                    <td>{contact ? <>{contact.name}<small>{contact.email ?? contact.phone ?? ""}</small></> : "—"}</td>
-                    <td>{customer.countryCode ?? "—"}</td>
-                    <td>{customer.tags.length ? customer.tags.map((tag) => <span key={tag} className="pill tag">{tag}</span>) : "—"}</td>
+                    <td className="cell-extra" data-label="Primary contact">{contact ? <span>{contact.name}<small>{contact.email ?? contact.phone ?? ""}</small></span> : "—"}</td>
+                    <td className="cell-extra" data-label="Country">{customer.countryCode ?? "—"}</td>
+                    <td className="cell-status" data-label="Tags">{customer.tags.length ? <span>{customer.tags.map((tag) => <span key={tag} className="pill tag">{tag}</span>)}</span> : "—"}</td>
                   </tr>
                 );
               })}

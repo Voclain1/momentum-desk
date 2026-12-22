@@ -123,7 +123,7 @@ export function ProductForm({
 
         {canEdit ? (
           <div className="row-buttons">
-            <button type="submit" className="new-button">{pending ? "Saving…" : submitLabel}</button>
+            <button type="submit" className="new-button settings-save">{pending ? "Saving…" : submitLabel}</button>
           </div>
         ) : null}
       </fieldset>

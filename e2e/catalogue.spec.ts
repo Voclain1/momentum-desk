@@ -80,7 +80,7 @@ test("an owner sets up tax rates and a product priced in several currencies", as
 
   await page.goto("/app/catalogue");
   const row = page.getByRole("row", { name: /Solar panel 400W/ });
-  await expect(row).toContainText("185,000.00");
+  await expect(row).toContainText("185,000");
   await expect(row).toContainText("18,000");
   await expect(row).toContainText("VAT (7.5%)");
 

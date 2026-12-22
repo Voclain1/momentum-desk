@@ -53,8 +53,8 @@ export default async function TasksPage({ searchParams }: PageProps<"/app/tasks"
     <>
       <header className="topbar">
         <div>
-          <p>WORK</p>
           <h1>Tasks</h1>
+          <p className="page-sub">Follow-ups and to-dos, most urgent first</p>
         </div>
       </header>
       <nav className="tabs" aria-label="Whose tasks">

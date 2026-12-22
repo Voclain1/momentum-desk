@@ -22,7 +22,7 @@ test("on a phone, every main page fits the screen and the navigation is reachabl
 
   // Phones get a bottom navigation; every module lives under "More".
   const nav = page.getByRole("navigation", { name: "Mobile navigation" });
-  await expect(nav.getByRole("link", { name: "Overview" })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Home" })).toBeVisible();
   await nav.getByRole("button", { name: "More" }).click();
   const sheet = page.getByRole("dialog", { name: "More" });
   await expect(sheet.getByRole("link", { name: "Settings" })).toBeVisible();
