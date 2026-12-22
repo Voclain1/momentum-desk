@@ -2190,3 +2190,77 @@ td.cell-main { text-align: left; }
   .md-auth-card { padding: 26px 22px; }
   .md-onboarding-card { padding: 22px; }
 }
+
+/* Pilot-proofing fixes (Voclain live use, Dec 23 2026): responsive greeting,
+   clickable avatar, real bell count, profile/notifications, and systematic
+   mobile containment so no button or field is cut off at 360/390. */
+.shell-avatar { flex: none; display: inline-flex; border-radius: 50%; text-decoration: none; }
+.shell-avatar:focus-visible, .shell-bell:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.shell-bell { position: relative; }
+.shell-bell-count {
+  position: absolute; top: -5px; right: -5px; min-width: 19px; height: 19px;
+  padding: 0 5px; border-radius: 999px; background: #f5a623; color: #0b1f4b;
+  border: 1.5px solid #2f6bff; font-size: 10.5px; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center; line-height: 1;
+}
+.sign-out-error { display: block; margin-top: 6px; font-size: 11px; color: #b0453d; }
+.profile-head { display: flex; gap: 14px; align-items: center; margin-bottom: 18px; min-width: 0; }
+.profile-head-text { min-width: 0; display: grid; gap: 2px; }
+.profile-head-text strong, .profile-head-text small {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.profile-head-text small { color: var(--muted); font-size: 12.5px; }
+.profile-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 18px; }
+.profile-actions .sign-out { margin-left: auto; }
+.notice-list { list-style: none; margin: 0; padding: 6px; display: grid; gap: 4px; }
+.notice-row {
+  display: flex; gap: 12px; align-items: center; min-width: 0;
+  padding: 12px; border-radius: 16px; text-decoration: none; color: inherit;
+}
+.notice-row:hover { background: var(--tile); }
+.notice-icon {
+  flex: none; width: 42px; height: 42px; border-radius: 14px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: linear-gradient(150deg, #f2f6ff, #e2ebfe); color: var(--blue-deep);
+}
+.notice-icon.urgent { background: #fdf0ec; color: #b0453d; }
+.notice-text { min-width: 0; display: grid; gap: 2px; }
+.notice-text strong, .notice-text small {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.notice-text strong { font-size: 14px; }
+.notice-text small { color: var(--muted); font-size: 12.5px; }
+
+/* Systematic containment: fields and buttons never force overflow. */
+input, select, textarea { min-width: 0; max-width: 100%; }
+button, .new-button, .md-button { max-width: 100%; }
+.topbar, .header-actions, .row-buttons { flex-wrap: wrap; }
+.tabs { overflow-x: auto; scrollbar-width: none; }
+.tabs a { flex: none; white-space: nowrap; }
+.task-form fieldset > *, .activity-form fieldset > * { min-width: 0; }
+.task-form input, .task-form select { width: 100%; }
+table { max-width: 100%; }
+
+@media (max-width: 720px) {
+  /* Greeting wraps at word boundaries instead of cutting the name off;
+     long names shrink a step before wrapping. */
+  .shell-greeting strong {
+    white-space: normal; overflow: visible; text-overflow: clip;
+    overflow-wrap: normal; word-break: normal; line-height: 1.18;
+    font-size: clamp(16px, 5.2vw, 20px);
+  }
+  .shell-greeting small {
+    white-space: normal; overflow: visible; text-overflow: clip;
+    overflow-wrap: normal; word-break: normal; line-height: 1.25;
+  }
+  /* Add-task form stacks: title, date, assignee, full-width button —
+     nothing cut off at 360/390. */
+  .task-form fieldset { grid-template-columns: minmax(0, 1fr); }
+  .task-form .new-button { width: 100%; justify-content: center; }
+  .activity-form-row > * { flex: 1 1 140px; min-width: 0; }
+  .profile-actions .sign-out { margin-left: 0; }
+  .notice-row { padding: 10px; }
+}
+.profile-link { display: flex; gap: 10px; align-items: center; min-width: 0; flex: 1; text-decoration: none; color: inherit; }
+.profile-link > span:last-child { min-width: 0; display: grid; }
+.profile-link strong, .profile-link small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

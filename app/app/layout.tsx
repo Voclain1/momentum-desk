@@ -45,7 +45,7 @@ export default async function WorkspaceLayout({ children }: LayoutProps<"/app">)
   // asked for only when the role may see that module.
   const today = todayIn(organization.timezone);
   const scoped = tenantData.scoped(organization.id);
-  const [followUpsDue, quotesAwaiting, overdueInvoices] = await Promise.all([
+  const [followUpsDue, quotesAwaiting, overdueInvoices, overdueTasks] = await Promise.all([
     hasPermission(role, "sales:read")
       ? scoped.lead.count({ where: { archivedAt: null, closedAt: null, nextFollowUpOn: { lte: dateValue(today) } } })
       : 0,
@@ -55,6 +55,9 @@ export default async function WorkspaceLayout({ children }: LayoutProps<"/app">)
     hasPermission(role, "invoices:read")
       ? scoped.invoice.count({ where: { status: "issued", outstandingMinor: { gt: 0 }, dueOn: { lt: dateValue(today) } } })
       : 0,
+    scoped.task.count({
+      where: { completedAt: null, assigneeUserId: user.id, dueOn: { lt: dateValue(today) } },
+    }),
   ]);
   const navBadges: Record<string, number> = {
     "/app/leads": followUpsDue,
@@ -62,7 +65,7 @@ export default async function WorkspaceLayout({ children }: LayoutProps<"/app">)
     "/app/invoices": overdueInvoices,
     "/app/receivables": overdueInvoices,
   };
-  const attentionCount = followUpsDue + quotesAwaiting + overdueInvoices;
+  const attentionCount = followUpsDue + quotesAwaiting + overdueInvoices + overdueTasks;
 
   return (
     <div className="app-shell">
@@ -72,20 +75,30 @@ export default async function WorkspaceLayout({ children }: LayoutProps<"/app">)
             per-page topbar; Phase 3 brings the full home hierarchy. */}
         <header className="shell-header">
           <div className="shell-top">
-            <Avatar name={user.name} size="lg" />
+            <Link href="/app/profile" className="shell-avatar" aria-label={`Your profile, ${user.name}`}>
+              <Avatar name={user.name} size="lg" />
+            </Link>
             <div className="shell-greeting">
-              <strong>
+              <strong title={`${greeting(organization.timezone)}, ${firstName}`}>
                 {greeting(organization.timezone)}, {firstName}
               </strong>
-              <small>{organization.name}</small>
+              <small title={organization.name}>{organization.name}</small>
             </div>
             <Link
-              href="/app/tasks"
+              href="/app/notifications"
               className="shell-bell"
-              aria-label={attentionCount > 0 ? `Tasks, ${attentionCount} needing attention` : "Tasks"}
+              aria-label={
+                attentionCount > 0
+                  ? `Notifications, ${attentionCount} needing attention`
+                  : "Notifications"
+              }
             >
               <Bell aria-hidden size={19} strokeWidth={1.9} />
-              {attentionCount > 0 ? <i aria-hidden /> : null}
+              {attentionCount > 0 ? (
+                <span className="shell-bell-count" aria-hidden>
+                  {attentionCount > 99 ? "99+" : attentionCount}
+                </span>
+              ) : null}
             </Link>
           </div>
           <form className="shell-search" role="search" action="/app/customers">

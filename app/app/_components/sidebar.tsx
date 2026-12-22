@@ -39,11 +39,13 @@ export function Sidebar({ workspace, badges = {} }: { workspace: Workspace; badg
         <Settings aria-hidden size={18} strokeWidth={1.8} /> <span>Settings</span>
       </Link>
       <div className="profile">
-        <span className="profile-avatar">{initials(user.name)}</span>
-        <span>
-          <strong>{user.name}</strong>
-          <small>{user.email}</small>
-        </span>
+        <Link className="profile-link" href="/app/profile" aria-label={`Your profile, ${user.name}`}>
+          <span className="profile-avatar">{initials(user.name)}</span>
+          <span>
+            <strong>{user.name}</strong>
+            <small>{user.email}</small>
+          </span>
+        </Link>
         <SignOutButton />
       </div>
     </aside>
