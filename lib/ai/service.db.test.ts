@@ -16,6 +16,9 @@ import { collectionsDraft, leadAssist, quoteAssist, receivablesSummary } from ".
 const db = createTestDb();
 const data = createTenantData(db);
 const context = { today: "2026-11-13", locale: "en-NG", seller: "Sun Power" };
+// Pin the AI usage clock to the context date: the monthly period must not
+// drift with the real calendar (this broke when November rolled into December).
+const now = () => new Date("2026-11-13T09:00:00Z");
 
 beforeEach(() => resetDatabase());
 afterAll(() => Promise.all([db.$disconnect(), disconnectOwnerDb()]));
@@ -80,7 +83,7 @@ describe("Momentum AI", () => {
       followUp: { subject: "Your cold room", body: "Hello Bola, thank you for your call. Could we confirm the site visit date [to confirm]? Sun Power" },
     };
     const { provider, requests } = fakeProvider([ok(answer)]);
-    const deps = { data, provider, serverLimit: 200 };
+    const deps = { data, provider, serverLimit: 200, now };
     expect(await leadAssist(deps, s.actor, lead.id, context)).toEqual(answer);
 
     const prompt = requests[0].prompt;
@@ -93,7 +96,7 @@ describe("Momentum AI", () => {
     const [row] = await interactions(s.actor.organizationId);
     expect(row).toMatchObject({ task: "lead.assist", status: "ok", provider: "anthropic", model: "claude-opus-5-5", targetType: "lead", targetId: lead.id, inputTokens: 1000, outputTokens: 200, costMicros: 8000n, period: "2026-11" });
     expect(JSON.stringify(row, (_, v) => (typeof v === "bigint" ? String(v) : v))).not.toMatch(/cold room|site visit|Bola/);
-    expect(await aiUsage(data, s.actor.organizationId, "Africa/Lagos")).toMatchObject({ requests: 1, inputTokens: 1000, outputTokens: 200, costMicros: 8000n, costComplete: true });
+    expect(await aiUsage(data, s.actor.organizationId, "Africa/Lagos", now())).toMatchObject({ requests: 1, inputTokens: 1000, outputTokens: 200, costMicros: 8000n, costComplete: true });
   });
 
   it("never returns invented figures: one corrected retry, then it gives up", async () => {
@@ -104,12 +107,12 @@ describe("Momentum AI", () => {
     const grounded = { subject: "Invoice INV-0001", body: "Invoice INV-0001 has ₦60,000.00 outstanding, 12 days past its due date. Sun Power" };
 
     const first = fakeProvider([ok(invented), ok(grounded)]);
-    expect(await collectionsDraft({ data, provider: first.provider, serverLimit: 200 }, s.actor, invoice.id, "firm", context)).toEqual(grounded);
+    expect(await collectionsDraft({ data, provider: first.provider, serverLimit: 200, now }, s.actor, invoice.id, "firm", context)).toEqual(grounded);
     expect(first.requests[1].prompt).toContain("figures that are not in the facts: 5,000, 20");
     expect(first.requests[0].prompt).toContain("Outstanding: ₦60,000.00");
 
     const second = fakeProvider([ok(invented), ok(invented)]);
-    const failure = collectionsDraft({ data, provider: second.provider, serverLimit: 200 }, s.actor, invoice.id, "firm", context);
+    const failure = collectionsDraft({ data, provider: second.provider, serverLimit: 200, now }, s.actor, invoice.id, "firm", context);
     await expect(failure).rejects.toThrow(AiTaskError);
     await expect(failure).rejects.toMatchObject({ reason: "rejected" });
     expect((await interactions(s.actor.organizationId)).map((r) => [r.status, r.errorCode, r.inputTokens])).toEqual([
@@ -125,23 +128,23 @@ describe("Momentum AI", () => {
     await expect(updateAiSettings(data, s.actor, { enabled: true, monthlyLimit: 500 }, 200)).rejects.toMatchObject({ fields: { monthlyLimit: "cannot be more than 200" } });
     await updateAiSettings(data, s.actor, { enabled: true, monthlyLimit: 2 }, 200);
     const { provider } = fakeProvider([ok(answer), new Error("provider down"), ok(answer), ok(answer)]);
-    const deps = { data, provider, serverLimit: 200 };
+    const deps = { data, provider, serverLimit: 200, now };
     await leadAssist(deps, s.actor, lead.id, context);
     await expect(leadAssist(deps, s.actor, lead.id, context)).rejects.toMatchObject({ reason: "unavailable" });
     await leadAssist(deps, s.actor, lead.id, context); // a failed call does not count
     await expect(leadAssist(deps, s.actor, lead.id, context)).rejects.toMatchObject({ reason: "limit" });
-    expect(await aiUsage(data, s.actor.organizationId, "Africa/Lagos")).toMatchObject({ requests: 2, failed: 1 });
+    expect(await aiUsage(data, s.actor.organizationId, "Africa/Lagos", now())).toMatchObject({ requests: 2, failed: 1 });
 
     // Another workspace has its own allowance; turning AI off stops it at once.
     const other = await setup();
     const otherLead = await other.lead();
-    await leadAssist({ data, provider: fakeProvider([ok(answer)]).provider, serverLimit: 200 }, other.actor, otherLead.id, context);
+    await leadAssist({ data, provider: fakeProvider([ok(answer)]).provider, serverLimit: 200, now }, other.actor, otherLead.id, context);
     await updateAiSettings(data, other.actor, { enabled: false, monthlyLimit: 200 }, 200);
     await expect(leadAssist(deps, other.actor, otherLead.id, context)).rejects.toMatchObject({ reason: "disabled" });
     expect(await aiSettings(data, other.actor.organizationId, 100)).toMatchObject({ enabled: false, monthlyLimit: 100 });
 
     // Without a provider, AI is simply off.
-    await expect(leadAssist({ data, provider: null, serverLimit: 200 }, s.actor, lead.id, context)).rejects.toMatchObject({ reason: "not_configured" });
+    await expect(leadAssist({ data, provider: null, serverLimit: 200, now }, s.actor, lead.id, context)).rejects.toMatchObject({ reason: "not_configured" });
     // A lead in another workspace is not found.
     await expect(leadAssist(deps, s.actor, otherLead.id, context)).rejects.toThrow(/not found/);
   });
@@ -160,7 +163,7 @@ describe("Momentum AI", () => {
     };
     const bad = { lines: [{ productId: randomUUID(), description: "Battery", quantity: "4" }], questions: [] };
     const { provider, requests } = fakeProvider([ok(bad), ok(good)]);
-    expect(await quoteAssist({ data, provider, serverLimit: 200 }, s.actor, { request, currency: "NGN" }, context)).toEqual(good);
+    expect(await quoteAssist({ data, provider, serverLimit: 200, now }, s.actor, { request, currency: "NGN" }, context)).toEqual(good);
     expect(requests[0].prompt).toContain(panel.id);
     expect(requests[0].prompt).not.toContain("185,000");
     expect(requests[1].prompt).toMatch(/is not in the catalogue; and quantity 4 does not appear/);
@@ -173,7 +176,7 @@ describe("Momentum AI", () => {
     const wrong = { summary: "₦100,000.00 is overdue.", priorities: [{ invoiceNumber: "INV-0002", reason: "Not yet due." }] };
     const right = { summary: "₦100,000.00 is overdue, all on INV-0001, 43 days past due.", priorities: [{ invoiceNumber: "INV-0001", reason: "Oldest and has no owner." }] };
     const { provider, requests } = fakeProvider([ok(wrong), ok(right)]);
-    expect(await receivablesSummary({ data, provider, serverLimit: 200 }, s.actor, context)).toEqual(right);
+    expect(await receivablesSummary({ data, provider, serverLimit: 200, now }, s.actor, context)).toEqual(right);
     expect(requests[0].prompt).toContain("INV-0001 | Okafor Farms | ₦100,000.00 outstanding | 43 days overdue | no owner");
     expect(requests[1].prompt).toContain("INV-0002 is not one of the listed invoices");
   });
