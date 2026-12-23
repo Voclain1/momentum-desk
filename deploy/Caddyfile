@@ -6,7 +6,7 @@
 	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
 	# Payment provider webhooks and CSV imports stay well under this.
 	request_body {
-		max_size 4MB
+		max_size 6MB
 	}
 	reverse_proxy app:3000 {
 		# Keep streamed pages streaming.

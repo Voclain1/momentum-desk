@@ -66,12 +66,19 @@ describe("branding", () => {
     const actor = await workspace();
     expect(await fields(setLogo(data, actor, new TextEncoder().encode("<svg onload=alert(1)>")))).toEqual({ logo: "must be a PNG or JPEG image" });
     expect(await fields(setLogo(data, actor, fixture("logo-tiny.png")))).toEqual({ logo: "must be between 16 and 4000 pixels on each side" });
-    expect(await fields(setLogo(data, actor, new Uint8Array(1100 * 1024)))).toEqual({ logo: "must be at most 1 MB" });
+    expect(await fields(setLogo(data, actor, new Uint8Array(5 * 1024 * 1024 + 1)))).toEqual({ logo: "must be at most 5 MB" });
     expect(await fields(setAccentColor(data, actor, "#ffd400"))).toEqual({ accentColor: "is too light to read on white; choose a darker colour" });
     expect(await fields(setAccentColor(data, actor, "red"))).toEqual({ accentColor: "must be a colour like #1f6feb" });
     // Each workspace sees only its own branding.
     const other = await workspace();
     await setLogo(data, other, fixture("logo.png"));
     expect((await getBranding(data, actor.organizationId)).logo).toBeNull();
+    // Regression: a logo above the old 256 KB database cap (and above the
+    // former 1 MB app limit) must save — the check constraint matches
+    // MAX_LOGO_BYTES at 5 MB.
+    const padded = new Uint8Array(2 * 1024 * 1024);
+    padded.set(fixture("logo.png"));
+    await setLogo(data, actor, padded);
+    expect((await getBranding(data, actor.organizationId)).logo?.bytes.length).toBe(2 * 1024 * 1024);
   });
 });

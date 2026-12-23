@@ -7,8 +7,9 @@ type Action = (state: BrandingState, form: FormData) => Promise<BrandingState>;
 
 const PRESETS = ["#2456e6", "#173a9e", "#0b1f4b", "#0f766e", "#334155", "#7c2d12", "#9f1239", "#5b21b6"];
 const DEFAULT_ACCENT = "#2456e6";
-/** Stored-logo ceiling on the server; the browser shrinks bigger files to fit. */
-const MAX_STORED_BYTES = 1024 * 1024;
+/** Server accepts logos up to 5 MB; the browser still shrinks towards ~1 MB so documents stay light. */
+const MAX_LOGO_BYTES = 5 * 1024 * 1024;
+const SHRINK_TARGET_BYTES = 1024 * 1024;
 
 function Note({ state }: { state: BrandingState }) {
   if (state.status === "saved") return <p role="status" className="settings-message saved">{state.message}</p>;
@@ -22,7 +23,7 @@ function Note({ state }: { state: BrandingState }) {
  * keeping PNG transparency. Files already small enough pass through untouched.
  */
 async function shrinkLogo(file: File): Promise<File> {
-  if (file.size <= MAX_STORED_BYTES) return file;
+  if (file.size <= SHRINK_TARGET_BYTES) return file;
   const bitmap = await createImageBitmap(file);
   try {
     for (const maxSide of [800, 600, 400, 256]) {
@@ -34,7 +35,7 @@ async function shrinkLogo(file: File): Promise<File> {
       if (!context) break;
       context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
-      if (blob && blob.size <= MAX_STORED_BYTES) {
+      if (blob && blob.size <= SHRINK_TARGET_BYTES) {
         return new File([blob], "logo.png", { type: "image/png" });
       }
     }
@@ -92,6 +93,10 @@ export function BrandingPanel({
                 setLogoNote(null);
                 try {
                   const ready = await shrinkLogo(file);
+                  if (ready.size > MAX_LOGO_BYTES) {
+                    setLogoNote("That logo is over 5 MB even after shrinking. Please choose a smaller PNG or JPEG.");
+                    return;
+                  }
                   if (ready !== file) setLogoNote("We shrank your logo to fit — it will still look sharp on documents.");
                   form.set("logo", ready);
                 } catch {
@@ -106,7 +111,7 @@ export function BrandingPanel({
               <label className="settings-field">
                 <span>Logo (PNG or JPEG)</span>
                 <input type="file" name="logo" accept="image/png,image/jpeg" required />
-                <small>Any normal size works — large images are shrunk automatically before upload.</small>
+                <small>PNG or JPEG up to 5 MB — large images are shrunk automatically before upload.</small>
               </label>
               {logoNote ? <p role="status" className="form-hint">{logoNote}</p> : null}
               <div className="row-buttons">
