@@ -10,7 +10,7 @@ import type { TenantData, TenantDb } from "@/lib/tenant/core";
  * settings:write (the caller checks).
  */
 
-export const MAX_LOGO_BYTES = 256 * 1024;
+export const MAX_LOGO_BYTES = 1024 * 1024;
 const MAX_SIDE = 4000;
 const MIN_SIDE = 16;
 
@@ -78,7 +78,7 @@ async function save(data: TenantData, actor: { organizationId: string; userId: s
 
 export async function setLogo(data: TenantData, actor: { organizationId: string; userId: string }, bytes: Uint8Array) {
   if (bytes.length === 0) throw new InputValidationError({ logo: "choose a PNG or JPEG file" });
-  if (bytes.length > MAX_LOGO_BYTES) throw new InputValidationError({ logo: "must be at most 256 KB" });
+  if (bytes.length > MAX_LOGO_BYTES) throw new InputValidationError({ logo: "must be at most 1 MB" });
   const info = imageInfo(bytes);
   if (!info) throw new InputValidationError({ logo: "must be a PNG or JPEG image" });
   if (info.width < MIN_SIDE || info.height < MIN_SIDE || info.width > MAX_SIDE || info.height > MAX_SIDE) {

@@ -2264,3 +2264,51 @@ table { max-width: 100%; }
 .profile-link { display: flex; gap: 10px; align-items: center; min-width: 0; flex: 1; text-decoration: none; color: inherit; }
 .profile-link > span:last-child { min-width: 0; display: grid; }
 .profile-link strong, .profile-link small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Pilot-proofing round 2 (Voclain screenshots, Dec 23 2026): readable
+   pipeline stage labels, branding colour field, save button never covers
+   fields, bottom nav never covers page end. */
+.stage-summary-pill span {
+  white-space: normal; overflow: visible; text-overflow: clip;
+  overflow-wrap: normal; word-break: normal; line-height: 1.25;
+}
+.colour-field { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.colour-swatch {
+  flex: none; width: 52px; height: 52px; border-radius: 16px; cursor: pointer;
+  border: 1px solid var(--line); box-shadow: inset 0 0 0 3px #fff, var(--shadow-card);
+  display: inline-flex; overflow: hidden;
+}
+.colour-swatch input[type="color"] {
+  width: 100%; height: 100%; padding: 0; border: 0; background: none;
+  opacity: 0; cursor: pointer;
+}
+.colour-hex {
+  width: 120px; text-transform: lowercase; font-variant-numeric: tabular-nums;
+  letter-spacing: .02em;
+}
+.colour-presets { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 2px; }
+.colour-preset {
+  width: 34px; height: 34px; border-radius: 50%; cursor: pointer; padding: 0;
+  border: 1px solid var(--line); box-shadow: inset 0 0 0 2px #fff;
+}
+.colour-preset.selected { outline: 2px solid var(--blue); outline-offset: 2px; }
+.colour-preset:focus-visible, .colour-swatch:focus-within {
+  outline: 2px solid var(--blue); outline-offset: 2px;
+}
+@media (max-width: 720px) {
+  /* Stage summary becomes a readable grid: full labels, no ellipsis. */
+  .stage-summary {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px; margin: 4px 0 6px; padding: 2px; overflow: visible;
+  }
+  .stage-summary-pill { min-width: 0; padding: 10px 8px; border-radius: 16px; }
+  .stage-summary-pill span { font-size: 12.5px; }
+  .stage-summary-pill strong { font-size: 18px; }
+  /* Save stays in flow: it can never cover the field above it. */
+  .settings-panel .settings-save {
+    position: static; width: 100%; justify-content: center;
+  }
+  /* Room for the floating bottom nav at scroll end, safe-area included. */
+  .content { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+  html { scroll-padding-bottom: calc(130px + env(safe-area-inset-bottom)); }
+}

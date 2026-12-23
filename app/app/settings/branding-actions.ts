@@ -31,7 +31,7 @@ export async function uploadLogoAction(_: BrandingState, form: FormData): Promis
   return write(async (actor) => {
     const file = form.get("logo");
     if (!(file instanceof File) || file.size === 0) throw new InputValidationError({ logo: "choose a PNG or JPEG file" });
-    if (file.size > MAX_LOGO_BYTES) throw new InputValidationError({ logo: "must be at most 256 KB" });
+    if (file.size > MAX_LOGO_BYTES) throw new InputValidationError({ logo: "must be at most 1 MB" });
     await setLogo(tenantData, actor, new Uint8Array(await file.arrayBuffer()));
     return "Logo saved. It appears on new and existing documents.";
   });

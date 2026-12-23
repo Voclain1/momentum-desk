@@ -5,6 +5,8 @@ import { Avatar } from "../_components/list-ui";
 import { SignOutButton } from "../_components/sign-out-button";
 import { ProfileForm } from "./profile-form";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = { title: "Your profile — MomentumDesk" };
 
 const roleLabel = (role: string) => role.charAt(0).toUpperCase() + role.slice(1);

@@ -7,6 +7,8 @@ import { tenantData } from "@/lib/tenant";
 import { requireTenant } from "@/lib/tenant/server";
 import { EmptyState } from "../_components/list-ui";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = { title: "Notifications — MomentumDesk" };
 
 type Notice = {
