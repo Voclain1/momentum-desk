@@ -2261,6 +2261,7 @@ table { max-width: 100%; }
   .profile-actions .sign-out { margin-left: 0; }
   .notice-row { padding: 10px; }
 }
+.profile { grid-template-columns: minmax(0, 1fr) auto; }
 .profile-link { display: flex; gap: 10px; align-items: center; min-width: 0; flex: 1; text-decoration: none; color: inherit; }
 .profile-link > span:last-child { min-width: 0; display: grid; }
 .profile-link strong, .profile-link small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

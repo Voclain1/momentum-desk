@@ -119,7 +119,7 @@ test("an owner changes workspace settings; a stale tab cannot overwrite them", a
   await signUp(page, uniqueEmail("settings"), "Sam Owner");
   await createWorkspace(page, "Settings Co");
 
-  await page.locator("aside").getByRole("link", { name: "Settings" }).click();
+  await page.locator("aside").getByRole("link", { name: "Settings", exact: true }).click();
   await expect(page).toHaveURL(/\/app\/settings$/);
   await expect(page.locator(".settings-locked")).toContainText("US Dollar (USD)");
 

@@ -132,7 +132,7 @@ export function BrandingPanel({
               <Note state={accentState} />
               <div className="settings-field">
                 <span id="accent-colour-label">Accent colour for document titles</span>
-                <div className="colour-field" role="group" aria-labelledby="accent-colour-label">
+                <div className="colour-field" role="group" aria-label="Accent colour picker">
                   <label className="colour-swatch" style={{ background: colour }} title="Pick a colour">
                     <input
                       type="color"
@@ -144,7 +144,7 @@ export function BrandingPanel({
                   <input
                     className="colour-hex"
                     name="accentColor"
-                    aria-label="Accent colour hex value"
+                    aria-label="Accent colour for document titles"
                     value={colour}
                     onChange={(event) => setColour(event.target.value.trim().toLowerCase())}
                     pattern="#[0-9a-fA-F]{6}"
