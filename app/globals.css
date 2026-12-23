@@ -2190,3 +2190,140 @@ td.cell-main { text-align: left; }
   .md-auth-card { padding: 26px 22px; }
   .md-onboarding-card { padding: 22px; }
 }
+
+/* Pilot-proofing fixes (Voclain live use, Dec 23 2026): responsive greeting,
+   clickable avatar, real bell count, profile/notifications, and systematic
+   mobile containment so no button or field is cut off at 360/390. */
+.shell-avatar { flex: none; display: inline-flex; border-radius: 50%; text-decoration: none; }
+.shell-avatar:focus-visible, .shell-bell:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.shell-bell { position: relative; }
+.shell-bell-count {
+  position: absolute; top: -5px; right: -5px; min-width: 19px; height: 19px;
+  padding: 0 5px; border-radius: 999px; background: #f5a623; color: #0b1f4b;
+  border: 1.5px solid #2f6bff; font-size: 10.5px; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center; line-height: 1;
+}
+.sign-out-error { display: block; margin-top: 6px; font-size: 11px; color: #b0453d; }
+.profile-head { display: flex; gap: 14px; align-items: center; margin-bottom: 18px; min-width: 0; }
+.profile-head-text { min-width: 0; display: grid; gap: 2px; }
+.profile-head-text strong, .profile-head-text small {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.profile-head-text small { color: var(--muted); font-size: 12.5px; }
+.profile-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 18px; }
+.profile-actions .sign-out { margin-left: auto; }
+.notice-list { list-style: none; margin: 0; padding: 6px; display: grid; gap: 4px; }
+.notice-row {
+  display: flex; gap: 12px; align-items: center; min-width: 0;
+  padding: 12px; border-radius: 16px; text-decoration: none; color: inherit;
+}
+.notice-row:hover { background: var(--tile); }
+.notice-icon {
+  flex: none; width: 42px; height: 42px; border-radius: 14px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: linear-gradient(150deg, #f2f6ff, #e2ebfe); color: var(--blue-deep);
+}
+.notice-icon.urgent { background: #fdf0ec; color: #b0453d; }
+.notice-text { min-width: 0; display: grid; gap: 2px; }
+.notice-text strong, .notice-text small {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.notice-text strong { font-size: 14px; }
+.notice-text small { color: var(--muted); font-size: 12.5px; }
+
+/* Systematic containment: fields and buttons never force overflow. */
+input, select, textarea { min-width: 0; max-width: 100%; }
+button, .new-button, .md-button { max-width: 100%; }
+.topbar, .header-actions, .row-buttons { flex-wrap: wrap; }
+.tabs { overflow-x: auto; scrollbar-width: none; }
+.tabs a { flex: none; white-space: nowrap; }
+.task-form fieldset > *, .activity-form fieldset > * { min-width: 0; }
+.task-form input, .task-form select { width: 100%; }
+table { max-width: 100%; }
+
+@media (max-width: 720px) {
+  /* Greeting wraps at word boundaries instead of cutting the name off;
+     long names shrink a step before wrapping. */
+  .shell-greeting strong {
+    white-space: normal; overflow: visible; text-overflow: clip;
+    overflow-wrap: normal; word-break: normal; line-height: 1.18;
+    font-size: clamp(16px, 5.2vw, 20px);
+  }
+  .shell-greeting small {
+    white-space: normal; overflow: visible; text-overflow: clip;
+    overflow-wrap: normal; word-break: normal; line-height: 1.25;
+  }
+  /* Add-task form stacks: title, date, assignee, full-width button —
+     nothing cut off at 360/390. */
+  .task-form fieldset { grid-template-columns: minmax(0, 1fr); }
+  .task-form .new-button { width: 100%; justify-content: center; }
+  .activity-form-row > * { flex: 1 1 140px; min-width: 0; }
+  .profile-actions .sign-out { margin-left: 0; }
+  .notice-row { padding: 10px; }
+}
+.profile { grid-template-columns: minmax(0, 1fr) auto; }
+.profile-link { display: flex; gap: 10px; align-items: center; min-width: 0; flex: 1; text-decoration: none; color: inherit; }
+.profile-link > span:last-child { min-width: 0; display: grid; }
+.profile-link strong, .profile-link small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Pilot-proofing round 2 (Voclain screenshots, Dec 23 2026): readable
+   pipeline stage labels, branding colour field, save button never covers
+   fields, bottom nav never covers page end. */
+.stage-summary-pill span {
+  white-space: normal; overflow: visible; text-overflow: clip;
+  overflow-wrap: normal; word-break: normal; line-height: 1.25;
+}
+.colour-field { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.colour-swatch {
+  flex: none; width: 52px; height: 52px; border-radius: 16px; cursor: pointer;
+  border: 1px solid var(--line); box-shadow: inset 0 0 0 3px #fff, var(--shadow-card);
+  display: inline-flex; overflow: hidden;
+}
+.colour-swatch input[type="color"] {
+  width: 100%; height: 100%; padding: 0; border: 0; background: none;
+  opacity: 0; cursor: pointer;
+}
+.colour-hex {
+  width: 120px; text-transform: lowercase; font-variant-numeric: tabular-nums;
+  letter-spacing: .02em;
+}
+.colour-presets { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 2px; }
+.colour-preset {
+  width: 34px; height: 34px; border-radius: 50%; cursor: pointer; padding: 0;
+  border: 1px solid var(--line); box-shadow: inset 0 0 0 2px #fff;
+}
+.colour-preset.selected { outline: 2px solid var(--blue); outline-offset: 2px; }
+.colour-preset:focus-visible, .colour-swatch:focus-within {
+  outline: 2px solid var(--blue); outline-offset: 2px;
+}
+@media (max-width: 720px) {
+  /* Stage summary becomes a readable grid: full labels, no ellipsis. */
+  .stage-summary {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px; margin: 4px 0 6px; padding: 2px; overflow: visible;
+  }
+  .stage-summary-pill { min-width: 0; padding: 10px 8px; border-radius: 16px; }
+  .stage-summary-pill span { font-size: 12.5px; }
+  .stage-summary-pill strong { font-size: 18px; }
+  /* Save stays in flow: it can never cover the field above it. */
+  .settings-panel .settings-save {
+    position: static; width: 100%; justify-content: center;
+  }
+  /* Room for the floating bottom nav at scroll end, safe-area included. */
+  .content { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+  html { scroll-padding-bottom: calc(130px + env(safe-area-inset-bottom)); }
+}
+
+/* Default user avatar: no initials beside names (Voclain, Dec 23 2026).
+   Royal-blue gradient squircle + User icon, or the user's photo. */
+.user-avatar {
+  display: inline-grid; place-items: center; flex: none; overflow: hidden;
+  width: 38px; height: 38px; border-radius: 13px; color: #fff;
+  background: linear-gradient(145deg, #3d74ff, var(--blue) 55%, var(--blue-deep));
+  box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35), 0 6px 14px rgba(23,58,158,.28);
+}
+.user-avatar-sm { width: 34px; height: 34px; border-radius: 11px; }
+.user-avatar-lg { width: 52px; height: 52px; border-radius: 17px; }
+.user-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.user-avatar-row { display: inline-flex; vertical-align: middle; margin-right: 10px; }
+.workspace-avatar { background: linear-gradient(145deg, #3d74ff, var(--blue-deep)) !important; color: #fff !important; }
