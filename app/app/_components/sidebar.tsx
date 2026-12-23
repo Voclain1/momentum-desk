@@ -1,15 +1,10 @@
 import Link from "next/link";
-import { ChevronDown, Settings, Users } from "lucide-react";
+import { Building2, ChevronDown, Settings, Users } from "lucide-react";
+import { UserAvatar } from "./user-avatar";
 import type { Workspace } from "@/lib/auth/session";
 import { NavLinks } from "./nav-links";
 import { SignOutButton } from "./sign-out-button";
 import { Logo } from "../../_components/logo";
-
-function initials(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  const letters = words.length > 1 ? words[0][0] + words[1][0] : (words[0] ?? "?").slice(0, 2);
-  return letters.toUpperCase();
-}
 
 const roleLabel = (role: string) => role.charAt(0).toUpperCase() + role.slice(1);
 
@@ -21,7 +16,7 @@ export function Sidebar({ workspace, badges = {} }: { workspace: Workspace; badg
         <Logo size={30} wordmark tone="dark" />
       </Link>
       <div className="workspace-switcher">
-        <span className="workspace-avatar">{initials(organization.name)}</span>
+        <span className="workspace-avatar" aria-hidden><Building2 size={17} strokeWidth={1.9} /></span>
         <span>
           <strong>{organization.name}</strong>
           <small>
@@ -40,7 +35,7 @@ export function Sidebar({ workspace, badges = {} }: { workspace: Workspace; badg
       </Link>
       <div className="profile">
         <Link className="profile-link" href="/app/profile" title="Your profile">
-          <span className="profile-avatar" aria-hidden>{initials(user.name)}</span>
+          <UserAvatar image={user.image} />
           <span>
             <strong>{user.name}</strong>
             <small>{user.email}</small>

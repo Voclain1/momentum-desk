@@ -29,7 +29,7 @@ export async function requireUser(returnTo?: string) {
 }
 
 export interface Workspace {
-  user: { id: string; name: string; email: string };
+  user: { id: string; name: string; email: string; image: string | null };
   organization: {
     id: string;
     name: string;
@@ -78,7 +78,7 @@ export const requireWorkspace = cache(async (): Promise<Workspace> => {
   Sentry.setUser({ id: user.id });
   Sentry.setTag("organization_id", organization.id);
   return {
-    user: { id: user.id, name: user.name, email: user.email },
+    user: { id: user.id, name: user.name, email: user.email, image: user.image ?? null },
     organization: {
       id: organization.id,
       name: organization.name,

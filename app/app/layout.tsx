@@ -5,7 +5,7 @@ import { requireWorkspace } from "@/lib/auth/session";
 import Link from "next/link";
 import { MobileNav, type CreateLink } from "./_components/mobile-nav";
 import { Sidebar } from "./_components/sidebar";
-import { Avatar } from "./_components/list-ui";
+import { UserAvatar } from "./_components/user-avatar";
 import { dateValue, todayIn } from "@/lib/dates";
 import { tenantData } from "@/lib/tenant";
 
@@ -76,7 +76,7 @@ export default async function WorkspaceLayout({ children }: LayoutProps<"/app">)
         <header className="shell-header">
           <div className="shell-top">
             <Link href="/app/profile" className="shell-avatar" aria-label={`Your profile, ${user.name}`}>
-              <Avatar name={user.name} size="lg" />
+              <UserAvatar image={user.image} size="lg" />
             </Link>
             <div className="shell-greeting">
               <strong title={`${greeting(organization.timezone)}, ${firstName}`}>

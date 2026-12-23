@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireWorkspace } from "@/lib/auth/session";
-import { Avatar } from "../_components/list-ui";
+import { UserAvatar } from "../_components/user-avatar";
 import { SignOutButton } from "../_components/sign-out-button";
 import { ProfileForm } from "./profile-form";
 
@@ -23,7 +23,7 @@ export default async function ProfilePage() {
       </header>
       <section className="panel settings-panel profile-panel" aria-label="Profile">
         <div className="profile-head">
-          <Avatar name={user.name} size="lg" />
+          <UserAvatar image={user.image} size="lg" />
           <div className="profile-head-text">
             <strong title={user.name}>{user.name}</strong>
             <small title={user.email}>{user.email}</small>

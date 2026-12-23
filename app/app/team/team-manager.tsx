@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Mail } from "lucide-react";
 import { authClient, authErrorMessage } from "@/lib/auth/client";
-import { EmptyState, RowAvatar } from "../_components/list-ui";
+import { EmptyState } from "../_components/list-ui";
+import { UserAvatar } from "../_components/user-avatar";
 
 const ROLE_LABELS: Record<string, string> = {
   owner: "Owner",
@@ -173,7 +174,7 @@ export function TeamManager({
               return (
                 <tr key={member.id}>
                   <td>
-                    <RowAvatar name={member.name} /><strong>
+                    <span className="user-avatar-row"><UserAvatar size="sm" /></span><strong>
                       {member.name}
                       {isSelf ? " (you)" : ""}
                     </strong>
