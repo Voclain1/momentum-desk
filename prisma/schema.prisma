@@ -1343,7 +1343,7 @@ model AiInteraction {
 model OrganizationBranding {
   id             String   @id @default(uuid(7))
   organizationId String   @unique
-  /// PNG or JPEG, at most 256 KB, checked by its content (lib/branding).
+  /// PNG or JPEG, at most 5 MB, checked by its content (lib/branding).
   logo           Bytes?
   logoType       String?
   /// First 16 hex characters of the logo's SHA-256: its public URL changes with it.

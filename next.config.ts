@@ -31,9 +31,9 @@ const nextConfig: NextConfig = {
     "/i/\\[token\\]/pdf": ["./lib/documents/fonts/**/*"],
   },
   experimental: {
-    // CSV imports accept files up to 1 MB (lib/transfer); leave room for
+    // Logos accept files up to 5 MB (lib/branding) and CSV imports up to 1 MB; leave room for
     // the multipart overhead around the file.
-    serverActions: { bodySizeLimit: "2mb" },
+    serverActions: { bodySizeLimit: "6mb" },
   },
 };
 

@@ -111,7 +111,7 @@ momentumdesk.app {
 	encode zstd gzip
 	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
 	request_body {
-		max_size 4MB
+		max_size 6MB
 	}
 	reverse_proxy 127.0.0.1:3100 {
 		flush_interval -1
