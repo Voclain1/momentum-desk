@@ -185,6 +185,24 @@ fallback build in `deploy.sh` is niced, but CI pull is the plan),
 publishing Postgres, starting the `standalone` Caddy profile, or
 editing SchoolKit/BetGenius compose/Caddy blocks from MomentumDesk work.
 
+## Deploy routing guard (shared Caddy network)
+
+SchoolKit's Caddy container reaches the MomentumDesk app over the
+external `school-kit_default` Docker network as `momentumdesk-app`.
+Recreating the app container on deploy drops that connection, so
+`deploy.sh` now restores it idempotently after every `compose up`
+(`deploy/caddy-network.sh`, logic tests in
+`deploy/test-caddy-network.sh`). It is a no-op when the network or
+container is absent (standalone box) and can be disabled with
+`CADDY_NETWORK=none` in `deploy/.env`. After deploying, still verify
+public routing, not just local health:
+
+```bash
+curl -s "https://momentumdesk.app/api/health?strict=1"
+curl -sI https://schoolkit.ng | head -1
+curl -sI https://betgenius.ng | head -1
+```
+
 ## Watch: upgrade / move triggers
 
 Check weekly (`docker stats`, `df -h`, `free -m`, Sentry, uptime):

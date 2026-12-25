@@ -13,6 +13,10 @@ cd "$(dirname "$0")"
 APP_VERSION="${APP_VERSION:-$(git rev-parse --short HEAD)}"
 export APP_VERSION
 compose() { docker compose ${COMPOSE_ARGS:-} "$@"; }
+# Shared-Caddy routing guard: recreating the app container drops its
+# connection to the external Caddy network; restore it every deploy.
+# shellcheck disable=SC1091
+. ./caddy-network.sh
 
 free_gib=$(df -Pk . | awk 'NR==2 {printf "%d", $4/1048576}')
 if [ "$free_gib" -lt "${MIN_FREE_GIB:-5}" ]; then
@@ -39,4 +43,5 @@ compose up -d --wait db
 compose run --rm migrate
 compose run --rm grants
 compose up -d --remove-orphans
+connect_caddy_network "$(compose ps -q app 2>/dev/null || true)"
 compose ps
