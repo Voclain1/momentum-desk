@@ -24,6 +24,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { Logo } from "./_components/logo";
+import { SupportFooterLink } from "./_components/support-contact";
 
 export const metadata: Metadata = {
   title: "MomentumDesk — AI Revenue Operations for growing businesses",
@@ -489,6 +490,7 @@ export default function MarketingHome() {
         <nav aria-label="Legal">
           <Link href="/terms">Terms</Link>
           <Link href="/privacy">Privacy</Link>
+          <SupportFooterLink />
           <Link href="/sign-in">Sign in</Link>
         </nav>
       </footer>

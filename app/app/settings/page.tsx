@@ -35,6 +35,7 @@ import { removeLogoAction, setAccentAction, uploadLogoAction } from "./branding-
 import { BrandingPanel } from "./branding-panel";
 import { cancelClosureAction, requestClosureAction } from "./closure-actions";
 import { ClosurePanel } from "./closure-panel";
+import { SupportPanel } from "../../_components/support-contact";
 
 export const metadata: Metadata = { title: "Workspace settings — MomentumDesk" };
 
@@ -191,6 +192,7 @@ export default async function SettingsPage() {
             cancel={cancelClosureAction}
           />
         ) : null}
+        <SupportPanel />
         <FailedJobsPanel jobs={failed.map((j) => ({ id: j.id, kind: j.kind, key: j.key, lastError: j.lastError, finishedAt: j.finishedAt ? j.finishedAt.toISOString().slice(0, 16).replace("T", " ") : null }))} />
       </section>
     </>
