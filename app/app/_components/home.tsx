@@ -5,6 +5,7 @@ import type { Totals } from "@/lib/dashboard/service";
 import { formatMoneyHero, formatMoneyWhole, money } from "@/lib/money";
 import { Avatar } from "./list-ui";
 import { Amounts } from "./dashboard";
+import { CountUpAmounts } from "./count-up";
 import { METHOD_LABELS } from "../invoices/labels";
 
 /**
@@ -43,14 +44,14 @@ export function HeroStats({
       {collected ? (
         <Link href="/app/payments" className="hero-stat" aria-label={`Collected this month: ${collected.note}. Open payments`}>
           <small>Collected</small>
-          <strong><Amounts totals={collected.totals} locale={locale} empty="Nothing yet" hero /></strong>
+          <strong><CountUpAmounts totals={collected.totals.map((t) => ({ amountMinor: t.amountMinor.toString(), currency: t.currency }))} locale={locale} empty="Nothing yet" /></strong>
           <span>{collected.note}</span>
         </Link>
       ) : null}
       {waiting ? (
         <Link href="/app/receivables" className="hero-stat" aria-label={`Waiting on: ${waiting.note}. Open collections`}>
           <small>Waiting on</small>
-          <strong><Amounts totals={waiting.totals} locale={locale} empty="Nothing outstanding" hero /></strong>
+          <strong><CountUpAmounts totals={waiting.totals.map((t) => ({ amountMinor: t.amountMinor.toString(), currency: t.currency }))} locale={locale} empty="Nothing outstanding" /></strong>
           <span>{waiting.note}</span>
         </Link>
       ) : null}
