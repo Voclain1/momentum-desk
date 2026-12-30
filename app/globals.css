@@ -2338,8 +2338,8 @@ table { max-width: 100%; }
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
 }
-@keyframes md-rise { from { opacity: 0; transform: translateY(16px) scale(0.995); } to { opacity: 1; transform: none; } }
-@keyframes md-pop { 0% { opacity: 0; transform: scale(0.92); } 60% { opacity: 1; transform: scale(1.03); } 100% { opacity: 1; transform: none; } }
+@keyframes md-rise { from { transform: translateY(16px) scale(0.995); } to { transform: none; } } /* transform-only: opacity fades fail axe contrast mid-animation */
+@keyframes md-pop { 0% { transform: scale(0.92); } 60% { transform: scale(1.03); } 100% { transform: none; } }
 @keyframes md-orb { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(-26px, 18px, 0) scale(1.08); } }
 @keyframes md-meter { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes md-shimmer { from { background-position: 180% 0; } to { background-position: -80% 0; } }
