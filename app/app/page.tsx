@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import {
   CreditCard,
   FileText,
@@ -37,7 +38,42 @@ function greeting(timezone: string) {
 
 export default async function DashboardPage() {
   // Checked here as well as in the layout: layouts do not re-run on every navigation.
+  // Auth resolves before Suspense so the skeleton never masks a 404/redirect,
+  // and no loading.tsx sits above nested routes for the same reason.
   const tenant = await requireTenant("workspace:read");
+  return (
+    <Suspense fallback={<DashboardSkeleton />}>
+      <DashboardContent tenant={tenant} />
+    </Suspense>
+  );
+}
+
+function DashboardSkeleton() {
+  return (
+    <div className="dashboard-home skeleton-home" aria-busy="true">
+      <span className="sr-only" role="status">Loading your workspace</span>
+      <div className="skeleton skeleton-hero" aria-hidden />
+      <div className="skeleton-row" aria-hidden>
+        <div className="skeleton skeleton-line skeleton-line-title" />
+        <div className="skeleton skeleton-pill" />
+      </div>
+      <div className="skeleton-tiles" aria-hidden>
+        {Array.from({ length: 8 }, (_, i) => (
+          <div key={i} className="skeleton-tile">
+            <div className="skeleton skeleton-tile-icon" />
+            <div className="skeleton skeleton-line" />
+          </div>
+        ))}
+      </div>
+      <div className="skeleton-focus" aria-hidden>
+        <div className="skeleton skeleton-panel" />
+        <div className="skeleton skeleton-panel" />
+      </div>
+    </div>
+  );
+}
+
+async function DashboardContent({ tenant }: { tenant: Awaited<ReturnType<typeof requireTenant>> }) {
   const { organization } = tenant;
   const today = todayIn(organization.timezone);
   const can = {
