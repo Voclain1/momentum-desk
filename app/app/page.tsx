@@ -98,8 +98,8 @@ async function DashboardContent({ tenant }: { tenant: Awaited<ReturnType<typeof 
   // Pipeline and quotes stay as metric cards; collected and outstanding
   // move up into the hero pills, so nothing is shown twice.
   const cards: Card[] = [
-    ...(figures.pipeline ? [{ label: "Open pipeline", totals: figures.pipeline.totals, note: `${figures.pipeline.leads} open ${figures.pipeline.leads === 1 ? "lead" : "leads"}`, tone: "green" as const as const, href: "/app/pipeline" }] : []),
-    ...(figures.quotes ? [{ label: "Quotes awaiting a reply", totals: figures.quotes.totals, note: `${figures.quotes.count} sent and still valid`, tone: "amber" as const as const, href: "/app/quotes" }] : []),
+    ...(figures.pipeline ? [{ label: "Open pipeline", totals: figures.pipeline.totals, note: `${figures.pipeline.leads} open ${figures.pipeline.leads === 1 ? "lead" : "leads"}`, tone: "green" as const, href: "/app/pipeline" }] : []),
+    ...(figures.quotes ? [{ label: "Quotes awaiting a reply", totals: figures.quotes.totals, note: `${figures.quotes.count} sent and still valid`, tone: "amber" as const, href: "/app/quotes" }] : []),
   ];
 
   const tiles: ToolTile[] = [
