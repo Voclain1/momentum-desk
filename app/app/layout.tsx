@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { Bell, Search } from "lucide-react";
+import { Bell } from "lucide-react";
 import { hasPermission, type Permission } from "@/lib/auth/authorization";
 import { requireWorkspace } from "@/lib/auth/session";
 import Link from "next/link";
 import { MobileNav, type CreateLink } from "./_components/mobile-nav";
+import { CommandPalette, PaletteTrigger } from "./_components/command-palette";
 import { Sidebar } from "./_components/sidebar";
 import { UserAvatar } from "./_components/user-avatar";
 import { dateValue, todayIn } from "@/lib/dates";
@@ -101,15 +102,7 @@ export default async function WorkspaceLayout({ children }: LayoutProps<"/app">)
               ) : null}
             </Link>
           </div>
-          <form className="shell-search" role="search" action="/app/customers">
-            <Search aria-hidden size={17} strokeWidth={1.8} />
-            <input
-              type="search"
-              name="q"
-              placeholder="Search customers, invoices…"
-              aria-label="Search customers"
-            />
-          </form>
+          <PaletteTrigger />
         </header>
         {workspace.organization.deleteAfter ? (
           <p role="alert" className="settings-message error closing-banner">
@@ -120,6 +113,7 @@ export default async function WorkspaceLayout({ children }: LayoutProps<"/app">)
         ) : null}
         {children}
       </main>
+      <CommandPalette />
       <MobileNav createLinks={createLinks} userName={user.name} userEmail={user.email} />
     </div>
   );

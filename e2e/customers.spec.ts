@@ -94,7 +94,7 @@ test("an owner adds, edits, searches, archives and restores customers with conta
   });
   await page.goto("/app/customers");
   await page.getByRole("searchbox", { name: "Search customers" }).fill("bayo");
-  await page.getByRole("button", { name: "Search" }).click();
+  await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page.getByRole("row")).toHaveCount(2);
   await expect(page.getByRole("link", { name: "Acme Solar" })).toBeVisible();
 

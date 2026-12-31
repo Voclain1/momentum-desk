@@ -4,6 +4,7 @@ import { UserAvatar } from "./user-avatar";
 import type { Workspace } from "@/lib/auth/session";
 import { NavLinks } from "./nav-links";
 import { SignOutButton } from "./sign-out-button";
+import { PaletteTrigger } from "./command-palette";
 import { Logo } from "../../_components/logo";
 
 const roleLabel = (role: string) => role.charAt(0).toUpperCase() + role.slice(1);
@@ -25,6 +26,7 @@ export function Sidebar({ workspace, badges = {} }: { workspace: Workspace; badg
         </span>
         <ChevronDown aria-hidden size={16} strokeWidth={1.8} />
       </div>
+      <PaletteTrigger className="sidebar-search palette-trigger" label="Search…" />
       <NavLinks badges={badges} />
       <div className="sidebar-spacer" />
       <Link className="settings" href="/app/team">
