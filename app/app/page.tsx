@@ -98,26 +98,26 @@ async function DashboardContent({ tenant }: { tenant: Awaited<ReturnType<typeof 
   // Pipeline and quotes stay as metric cards; collected and outstanding
   // move up into the hero pills, so nothing is shown twice.
   const cards: Card[] = [
-    ...(figures.pipeline ? [{ label: "Open pipeline", totals: figures.pipeline.totals, note: `${figures.pipeline.leads} open ${figures.pipeline.leads === 1 ? "lead" : "leads"}`, tone: "green" as const, href: "/app/pipeline" }] : []),
-    ...(figures.quotes ? [{ label: "Quotes awaiting a reply", totals: figures.quotes.totals, note: `${figures.quotes.count} sent and still valid`, tone: "amber" as const, href: "/app/quotes" }] : []),
+    ...(figures.pipeline ? [{ label: "Open pipeline", totals: figures.pipeline.totals, note: `${figures.pipeline.leads} open ${figures.pipeline.leads === 1 ? "lead" : "leads"}`, tone: "green" as const as const, href: "/app/pipeline" }] : []),
+    ...(figures.quotes ? [{ label: "Quotes awaiting a reply", totals: figures.quotes.totals, note: `${figures.quotes.count} sent and still valid`, tone: "amber" as const as const, href: "/app/quotes" }] : []),
   ];
 
   const tiles: ToolTile[] = [
     ...(can.sales
-      ? [{ label: "Leads", href: "/app/leads", icon: Target, tone: "sky", badge: figures.pipeline?.followUpsDue, badgeLabel: "follow-ups due" }]
+      ? [{ label: "Leads", href: "/app/leads", icon: Target, tone: "sky" as const, badge: figures.pipeline?.followUpsDue, badgeLabel: "follow-ups due" }]
       : []),
-    ...(can.sales ? [{ label: "Pipeline", href: "/app/pipeline", icon: SquareKanban, tone: "indigo" }] : []),
+    ...(can.sales ? [{ label: "Pipeline", href: "/app/pipeline", icon: SquareKanban, tone: "indigo" as const }] : []),
     ...(can.quotes
-      ? [{ label: "Quotes", href: "/app/quotes", icon: ScrollText, tone: "violet", badge: figures.quotes?.count, badgeLabel: "awaiting a reply" }]
+      ? [{ label: "Quotes", href: "/app/quotes", icon: ScrollText, tone: "violet" as const, badge: figures.quotes?.count, badgeLabel: "awaiting a reply" }]
       : []),
     ...(can.invoices
-      ? [{ label: "Invoices", href: "/app/invoices", icon: Receipt, tone: "cyan", badge: figures.invoices?.overdue, badgeLabel: "overdue" }]
+      ? [{ label: "Invoices", href: "/app/invoices", icon: Receipt, tone: "cyan" as const, badge: figures.invoices?.overdue, badgeLabel: "overdue" }]
       : []),
-    ...(can.payments ? [{ label: "Payments", href: "/app/payments", icon: Wallet, tone: "blue" }] : []),
+    ...(can.payments ? [{ label: "Payments", href: "/app/payments", icon: Wallet, tone: "blue" as const }] : []),
     ...(can.collections
-      ? [{ label: "Collections", href: "/app/receivables", icon: HandCoins, tone: "sand", badge: figures.invoices?.overdue, badgeLabel: "overdue invoices" }]
+      ? [{ label: "Collections", href: "/app/receivables", icon: HandCoins, tone: "sand" as const, badge: figures.invoices?.overdue, badgeLabel: "overdue invoices" }]
       : []),
-    ...(can.customers ? [{ label: "Customers", href: "/app/customers", icon: Building, tone: "slate" }] : []),
+    ...(can.customers ? [{ label: "Customers", href: "/app/customers", icon: Building, tone: "slate" as const }] : []),
     // Momentum AI lives inside the work it helps with: the receivables
     // summary for collections roles, quote assist in the builder for
     // sales roles. There is no standalone AI page to link to.
