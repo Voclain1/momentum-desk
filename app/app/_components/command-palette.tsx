@@ -99,7 +99,7 @@ export function CommandPalette() {
 export function PaletteTrigger({ className, label }: { className?: string; label?: string }) {
   return (
     <button type="button" className={className ?? "shell-search palette-trigger"}
-      aria-label="Search customers, invoices and more"
+      aria-label={`${label ?? "Search customers, invoices…"} Ctrl K`}
       onClick={() => window.dispatchEvent(new Event("momentumdesk:palette"))}>
       <Search aria-hidden size={17} strokeWidth={1.8} />
       <span>{label ?? "Search customers, invoices…"}</span>
