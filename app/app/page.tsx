@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import {
-  CreditCard,
-  FileText,
-  Filter,
-  ReceiptText,
-  RefreshCcw,
+  Building,
+  HandCoins,
+  Receipt,
+  ScrollText,
   Sparkles,
-  UserPlus,
-  Users,
+  SquareKanban,
+  Target,
+  Wallet,
 } from "lucide-react";
 import { todayIn } from "@/lib/dates";
 import { isCelebrationWorthy, momentum, selectInsight, selectNextMove } from "@/lib/dashboard/home";
@@ -104,20 +104,20 @@ async function DashboardContent({ tenant }: { tenant: Awaited<ReturnType<typeof 
 
   const tiles: ToolTile[] = [
     ...(can.sales
-      ? [{ label: "Leads", href: "/app/leads", icon: UserPlus, badge: figures.pipeline?.followUpsDue, badgeLabel: "follow-ups due" }]
+      ? [{ label: "Leads", href: "/app/leads", icon: Target, tone: "sky", badge: figures.pipeline?.followUpsDue, badgeLabel: "follow-ups due" }]
       : []),
-    ...(can.sales ? [{ label: "Pipeline", href: "/app/pipeline", icon: Filter }] : []),
+    ...(can.sales ? [{ label: "Pipeline", href: "/app/pipeline", icon: SquareKanban, tone: "indigo" }] : []),
     ...(can.quotes
-      ? [{ label: "Quotes", href: "/app/quotes", icon: FileText, badge: figures.quotes?.count, badgeLabel: "awaiting a reply" }]
+      ? [{ label: "Quotes", href: "/app/quotes", icon: ScrollText, tone: "violet", badge: figures.quotes?.count, badgeLabel: "awaiting a reply" }]
       : []),
     ...(can.invoices
-      ? [{ label: "Invoices", href: "/app/invoices", icon: ReceiptText, badge: figures.invoices?.overdue, badgeLabel: "overdue" }]
+      ? [{ label: "Invoices", href: "/app/invoices", icon: Receipt, tone: "cyan", badge: figures.invoices?.overdue, badgeLabel: "overdue" }]
       : []),
-    ...(can.payments ? [{ label: "Payments", href: "/app/payments", icon: CreditCard }] : []),
+    ...(can.payments ? [{ label: "Payments", href: "/app/payments", icon: Wallet, tone: "blue" }] : []),
     ...(can.collections
-      ? [{ label: "Collections", href: "/app/receivables", icon: RefreshCcw, badge: figures.invoices?.overdue, badgeLabel: "overdue invoices" }]
+      ? [{ label: "Collections", href: "/app/receivables", icon: HandCoins, tone: "sand", badge: figures.invoices?.overdue, badgeLabel: "overdue invoices" }]
       : []),
-    ...(can.customers ? [{ label: "Customers", href: "/app/customers", icon: Users }] : []),
+    ...(can.customers ? [{ label: "Customers", href: "/app/customers", icon: Building, tone: "slate" }] : []),
     // Momentum AI lives inside the work it helps with: the receivables
     // summary for collections roles, quote assist in the builder for
     // sales roles. There is no standalone AI page to link to.

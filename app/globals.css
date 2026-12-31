@@ -1176,6 +1176,16 @@ img, svg { flex: none; }
   box-shadow: 0 10px 22px rgba(23, 58, 158, 0.1), inset 0 1px 0 #fff;
 }
 .tool-tiles li:nth-child(even) .tool-tile-icon { background: linear-gradient(150deg, var(--tile-alt-from), var(--tile-alt-to)); }
+/* Distinct tool identity: one recognisable icon + tint per money tool
+   (31 Dec 2026 — tiles must never look alike). Restrained blue family,
+   sand is the single warm accent; shape varies subtly per tool. */
+.tool-tone-sky { background: linear-gradient(150deg, #e3f0ff, #c9defc); color: #1d5fd6; border-radius: 50%; }
+.tool-tone-indigo { background: linear-gradient(150deg, #e6e9ff, #ccd3fb); color: #3b4bc0; border-radius: 14px; }
+.tool-tone-violet { background: linear-gradient(150deg, #efe9ff, #ddd0fb); color: #5b45b8; border-radius: 20px 20px 20px 6px; }
+.tool-tone-cyan { background: linear-gradient(150deg, #dff6fb, #bdeaf4); color: #0e7490; border-radius: 6px 20px 20px 20px; }
+.tool-tone-blue { background: linear-gradient(150deg, #dbeafe, #bcd6fd); color: #173a9e; border-radius: 18px; }
+.tool-tone-sand { background: linear-gradient(150deg, #fdf3e0, #f7e3ba); color: #92600a; border-radius: 50% 50% 50% 14px; }
+.tool-tone-slate { background: linear-gradient(150deg, #e8edf5, #d3dce9); color: #3d4f6e; border-radius: 12px; }
 .tool-tile-deep .tool-tile-icon {
   background: linear-gradient(150deg, #2f6bff, var(--blue-deep)); color: #fff; border-color: transparent;
   box-shadow: 0 14px 26px rgba(36, 86, 230, 0.4);

@@ -3,17 +3,17 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Building,
   ChartColumn,
-  CreditCard,
-  FileText,
-  Filter,
+  HandCoins,
   House,
   LayoutGrid,
-  ReceiptText,
-  RefreshCcw,
+  Receipt,
+  ScrollText,
   SquareCheckBig,
-  UserPlus,
-  Users,
+  SquareKanban,
+  Target,
+  Wallet,
   type LucideIcon,
 } from "lucide-react";
 
@@ -28,15 +28,15 @@ export type NavItem = {
 // Real icons only — no emojis or glyph substitutes in the UI (22 Dec 2026).
 export const navItems: NavItem[] = [
   { label: "Overview", icon: House, href: "/app" },
-  { label: "Customers", icon: Users, href: "/app/customers" },
-  { label: "Leads", icon: UserPlus, href: "/app/leads" },
-  { label: "Pipeline", icon: Filter, href: "/app/pipeline" },
+  { label: "Customers", icon: Building, href: "/app/customers" },
+  { label: "Leads", icon: Target, href: "/app/leads" },
+  { label: "Pipeline", icon: SquareKanban, href: "/app/pipeline" },
   { label: "Tasks", icon: SquareCheckBig, href: "/app/tasks" },
   { label: "Catalogue", icon: LayoutGrid, href: "/app/catalogue" },
-  { label: "Quotes", icon: FileText, href: "/app/quotes" },
-  { label: "Invoices", icon: ReceiptText, href: "/app/invoices" },
-  { label: "Payments", icon: CreditCard, href: "/app/payments" },
-  { label: "Collections", icon: RefreshCcw, href: "/app/receivables" },
+  { label: "Quotes", icon: ScrollText, href: "/app/quotes" },
+  { label: "Invoices", icon: Receipt, href: "/app/invoices" },
+  { label: "Payments", icon: Wallet, href: "/app/payments" },
+  { label: "Collections", icon: HandCoins, href: "/app/receivables" },
   { label: "Metrics", icon: ChartColumn, href: "/app/metrics" },
 ];
 
