@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { Filter, House, LayoutGrid, Plus, ReceiptText, Settings, Users, X } from "lucide-react";
+import { House, LayoutGrid, Plus, Receipt, Settings, SquareKanban, Users, X } from "lucide-react";
 import { isCurrent, navItems } from "./nav-links";
 import { SignOutButton } from "./sign-out-button";
 
@@ -45,7 +45,7 @@ export function MobileNav({
 
   const tabs = [
     { label: "Home", href: "/app", icon: House },
-    { label: "Pipeline", href: "/app/pipeline", icon: Filter },
+    { label: "Pipeline", href: "/app/pipeline", icon: SquareKanban },
   ];
   const invoicesCurrent = isCurrent(pathname, "/app/invoices");
 
@@ -142,7 +142,7 @@ export function MobileNav({
           className={invoicesCurrent ? "active" : undefined}
           aria-current={invoicesCurrent ? "page" : undefined}
         >
-          <ReceiptText aria-hidden size={21} strokeWidth={1.8} />
+          <Receipt aria-hidden size={21} strokeWidth={1.8} />
           <span>Invoices</span>
         </Link>
         <button

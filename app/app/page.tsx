@@ -1,13 +1,14 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import {
-  CreditCard,
-  FileText,
-  Filter,
-  ReceiptText,
-  RefreshCcw,
+  Building,
+  HandCoins,
+  Receipt,
+  ScrollText,
   Sparkles,
-  UserPlus,
-  Users,
+  SquareKanban,
+  Target,
+  Wallet,
 } from "lucide-react";
 import { todayIn } from "@/lib/dates";
 import { isCelebrationWorthy, momentum, selectInsight, selectNextMove } from "@/lib/dashboard/home";
@@ -37,7 +38,42 @@ function greeting(timezone: string) {
 
 export default async function DashboardPage() {
   // Checked here as well as in the layout: layouts do not re-run on every navigation.
+  // Auth resolves before Suspense so the skeleton never masks a 404/redirect,
+  // and no loading.tsx sits above nested routes for the same reason.
   const tenant = await requireTenant("workspace:read");
+  return (
+    <Suspense fallback={<DashboardSkeleton />}>
+      <DashboardContent tenant={tenant} />
+    </Suspense>
+  );
+}
+
+function DashboardSkeleton() {
+  return (
+    <div className="dashboard-home skeleton-home" aria-busy="true">
+      <span className="sr-only" role="status">Loading your workspace</span>
+      <div className="skeleton skeleton-hero" aria-hidden />
+      <div className="skeleton-row" aria-hidden>
+        <div className="skeleton skeleton-line skeleton-line-title" />
+        <div className="skeleton skeleton-pill" />
+      </div>
+      <div className="skeleton-tiles" aria-hidden>
+        {Array.from({ length: 8 }, (_, i) => (
+          <div key={i} className="skeleton-tile">
+            <div className="skeleton skeleton-tile-icon" />
+            <div className="skeleton skeleton-line" />
+          </div>
+        ))}
+      </div>
+      <div className="skeleton-focus" aria-hidden>
+        <div className="skeleton skeleton-panel" />
+        <div className="skeleton skeleton-panel" />
+      </div>
+    </div>
+  );
+}
+
+async function DashboardContent({ tenant }: { tenant: Awaited<ReturnType<typeof requireTenant>> }) {
   const { organization } = tenant;
   const today = todayIn(organization.timezone);
   const can = {
@@ -68,20 +104,20 @@ export default async function DashboardPage() {
 
   const tiles: ToolTile[] = [
     ...(can.sales
-      ? [{ label: "Leads", href: "/app/leads", icon: UserPlus, badge: figures.pipeline?.followUpsDue, badgeLabel: "follow-ups due" }]
+      ? [{ label: "Leads", href: "/app/leads", icon: Target, tone: "sky" as const, badge: figures.pipeline?.followUpsDue, badgeLabel: "follow-ups due" }]
       : []),
-    ...(can.sales ? [{ label: "Pipeline", href: "/app/pipeline", icon: Filter }] : []),
+    ...(can.sales ? [{ label: "Pipeline", href: "/app/pipeline", icon: SquareKanban, tone: "indigo" as const }] : []),
     ...(can.quotes
-      ? [{ label: "Quotes", href: "/app/quotes", icon: FileText, badge: figures.quotes?.count, badgeLabel: "awaiting a reply" }]
+      ? [{ label: "Quotes", href: "/app/quotes", icon: ScrollText, tone: "violet" as const, badge: figures.quotes?.count, badgeLabel: "awaiting a reply" }]
       : []),
     ...(can.invoices
-      ? [{ label: "Invoices", href: "/app/invoices", icon: ReceiptText, badge: figures.invoices?.overdue, badgeLabel: "overdue" }]
+      ? [{ label: "Invoices", href: "/app/invoices", icon: Receipt, tone: "cyan" as const, badge: figures.invoices?.overdue, badgeLabel: "overdue" }]
       : []),
-    ...(can.payments ? [{ label: "Payments", href: "/app/payments", icon: CreditCard }] : []),
+    ...(can.payments ? [{ label: "Payments", href: "/app/payments", icon: Wallet, tone: "blue" as const }] : []),
     ...(can.collections
-      ? [{ label: "Collections", href: "/app/receivables", icon: RefreshCcw, badge: figures.invoices?.overdue, badgeLabel: "overdue invoices" }]
+      ? [{ label: "Collections", href: "/app/receivables", icon: HandCoins, tone: "sand" as const, badge: figures.invoices?.overdue, badgeLabel: "overdue invoices" }]
       : []),
-    ...(can.customers ? [{ label: "Customers", href: "/app/customers", icon: Users }] : []),
+    ...(can.customers ? [{ label: "Customers", href: "/app/customers", icon: Building, tone: "slate" as const }] : []),
     // Momentum AI lives inside the work it helps with: the receivables
     // summary for collections roles, quote assist in the builder for
     // sales roles. There is no standalone AI page to link to.
