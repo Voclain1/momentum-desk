@@ -2436,3 +2436,44 @@ table { max-width: 100%; }
   .hero-stat span, .hero-stat small { white-space: normal; overflow: visible; text-overflow: clip; }
   .tool-tile-label { white-space: normal; overflow: visible; text-overflow: clip; text-align: center; font-size: 10.5px; }
 }
+
+/* Phase 2: command palette + global search */
+.palette-trigger { width: 100%; text-align: left; cursor: pointer; font: inherit; }
+.palette-trigger span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.palette-trigger kbd { flex: none; font: 600 10.5px var(--font-outfit), sans-serif; padding: 3px 7px; border-radius: 7px; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.25); }
+.sidebar-search { display: flex; align-items: center; gap: 8px; margin: 4px 0 14px; padding: 0 14px; min-height: 44px; border-radius: var(--radius-pill); border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.12); color: #dce6ff; }
+.palette-backdrop { position: fixed; inset: 0; z-index: 90; background: rgba(11,31,75,.52); backdrop-filter: blur(8px); display: flex; align-items: flex-start; justify-content: center; padding: 10vh 16px 16px; animation: md-fade .22s ease-out; }
+.palette { width: min(620px, 100%); max-height: min(72vh, 640px); display: flex; flex-direction: column; background: rgba(255,255,255,.97); border: 1px solid #dbe5fb; border-radius: 24px; box-shadow: 0 32px 80px rgba(11,31,75,.35); overflow: hidden; animation: md-palette-in .34s cubic-bezier(.2,1.4,.3,1); }
+@keyframes md-palette-in { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes md-fade { from { opacity: 0; } to { opacity: 1; } }
+.palette-input-row { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #e4ebfb; color: var(--blue); }
+.palette-input-row input { flex: 1; min-width: 0; border: 0; outline: none; font: 500 16px var(--font-outfit), sans-serif; color: var(--ink); background: transparent; min-height: 44px; }
+.palette-close { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 14px; background: #eef3ff; color: var(--blue-deep); cursor: pointer; }
+.palette-results { overflow-y: auto; padding: 8px; }
+.palette-item { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 10px; border: 0; border-radius: 16px; background: transparent; cursor: pointer; text-align: left; font: inherit; transition: background .15s ease, transform .15s ease; }
+.palette-item.active { background: #eaf0fe; }
+.palette-item:active { transform: scale(.985); }
+.palette-icon { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 14px; background: #eaf0fe; color: var(--blue); }
+.palette-icon.kind-invoice { background: #e0f7fa; color: #0e7490; }
+.palette-icon.kind-quote { background: #f1eaff; color: #6d28d9; }
+.palette-icon.kind-lead { background: #e0f2fe; color: #0369a1; }
+.palette-icon.kind-payment { background: #e8efff; color: #173a9e; }
+.palette-icon.kind-task { background: #e7f6ee; color: #15803d; }
+.palette-icon.kind-customer { background: #eef1f6; color: #475569; }
+.palette-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.palette-copy strong, .palette-copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.palette-copy strong { color: var(--ink); font-size: 14.5px; }
+.palette-copy small { color: var(--muted); font-size: 12.5px; }
+.palette-kind { flex: none; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.palette-empty { padding: 22px 16px; color: var(--muted); text-align: center; }
+.palette-hint { padding: 10px 16px; border-top: 1px solid #e4ebfb; color: var(--muted); font-size: 11.5px; text-align: center; }
+@media (max-width: 720px) {
+  .palette-backdrop { padding: 0; align-items: flex-end; }
+  .palette { width: 100%; max-height: 88dvh; border-radius: 26px 26px 0 0; padding-bottom: env(safe-area-inset-bottom); animation-name: md-sheet-in; }
+  .palette-hint { display: none; }
+}
+@keyframes md-sheet-in { from { transform: translateY(48px); opacity: .6; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .palette, .palette-backdrop { animation: none; }
+  .palette-item { transition: none; }
+}
