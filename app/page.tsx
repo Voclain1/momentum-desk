@@ -43,6 +43,8 @@ export const metadata: Metadata = {
   },
 };
 
+const currentYear = new Date().getFullYear();
+
 const journey = ["Lead", "Pipeline", "Quote", "Invoice", "Payment", "Receivables", "Collection"];
 
 const steps = [
@@ -485,7 +487,7 @@ export default function MarketingHome() {
 
       <footer className="md-footer">
         <Logo size={26} wordmark />
-        <p>© {new Date().getFullYear()} MomentumDesk. All rights reserved.</p>
+        <p>© {currentYear} MomentumDesk. All rights reserved.</p>
         <p>Early access · Pilot in progress</p>
         <nav aria-label="Legal">
           <Link href="/terms">Terms</Link>
