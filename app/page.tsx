@@ -485,6 +485,7 @@ export default function MarketingHome() {
 
       <footer className="md-footer">
         <Logo size={26} wordmark />
+        <p>© {new Date().getFullYear()} MomentumDesk. All rights reserved.</p>
         <p>Early access · Pilot in progress</p>
         <nav aria-label="Legal">
           <Link href="/terms">Terms</Link>
